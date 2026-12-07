@@ -9,26 +9,30 @@ export type EditorProps = { id: string; scope: string; search: string }
 function Form({ booking, scope }: { booking: Booking; scope: string }) {
   const cache = useQueryClient()
   const [draft, setDraft] = useState(booking.status)
+  const [notes, setNotes] = useState(booking.notes ?? '')
+  const [needsRead, setNeedsRead] = useState(false)
   const [version, setVersion] = useState(booking.version)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; error: boolean }>()
   const lock = useRef(false)
   const current = () => cache.getQueryData<{ scope: string }>(sessionKey)?.scope === scope
   async function act(readLatest: boolean) {
-    if (lock.current) return
+    if (lock.current || (!readLatest && needsRead)) return
     lock.current = true
     setBusy(true)
     setMessage(undefined)
     try {
       const saved = readLatest ? await readBooking(booking.id, new AbortController().signal) :
-        await updateBooking(booking.id, draft, version)
+        await updateBooking(booking.id, draft, version, notes)
       if (!current()) return
       cache.setQueryData(detailKey(scope, booking.id), saved)
       setVersion(saved.version)
+      setNeedsRead(false)
       await cache.invalidateQueries({ queryKey: [...bookingKeys(scope), 'list'] })
       setMessage({ error: false, text: readLatest ? `Now editing version ${saved.version}. Review your retained draft.` : `Booking saved. Version ${saved.version}.` })
     } catch (error) {
       if (!current()) return
+      if (!readLatest) setNeedsRead(true)
       setMessage({ error: true, text: isStatus(error, 409) ? 'Version conflict. Draft kept. Read the latest version before saving again.' :
         isStatus(error, 401) ? 'Session ended. Sign out and choose a test persona again.' :
         isStatus(error, 403) ? 'This account cannot edit bookings.' :
@@ -39,9 +43,13 @@ function Form({ booking, scope }: { booking: Booking; scope: string }) {
     <label>Draft status <select disabled={busy} value={draft} onChange={event => {
       if (statusValue(event.target.value)) setDraft(event.target.value)
     }}>{statuses.map(status => <option key={status}>{status}</option>)}</select></label>
+    <label>Guest notes <textarea value={notes} maxLength={500} disabled={busy}
+      aria-describedby="guest-notes-limit" onChange={event => setNotes(event.target.value)} /></label>
+    <p id="guest-notes-limit">Optional, at most 500 characters. Synthetic practice notes only.</p>
     <p>Draft base version {version}</p>
-    <button disabled={busy}>Save booking</button>{' '}
+    <button disabled={busy || needsRead}>Save booking</button>{' '}
     <button type="button" disabled={busy} onClick={() => void act(true)}>Read latest version</button>
+    {needsRead && <p>Read the latest server version before saving again. Your draft is retained.</p>}
     {busy && <p role="status">Waiting for server…</p>}
     {message && <p role={message.error ? 'alert' : 'status'}>{message.text}</p>}
   </form>
@@ -55,6 +63,7 @@ export default function BookingEditPage({ id, scope, search }: EditorProps) {
       isStatus(detail.error, 404) ? <p role="alert">Booking not found.</p> :
         <p role="alert">Could not load booking data. <button onClick={() => void detail.refetch()}>Retry booking data</button></p> : <>
         <p>{detail.data.guestName}</p><p>Saved status: {detail.data.status}</p><p>Saved version: {detail.data.version}</p>
+        <p>Saved Guest notes: <span data-testid="saved-guest-notes" style={{ whiteSpace: 'pre-wrap' }}>{detail.data.notes || '(none)'}</span></p>
         <Form booking={detail.data} scope={scope} />
       </>}
     <p><Link to={{ pathname: `/bookings/${id}`, search }}>View booking</Link></p>

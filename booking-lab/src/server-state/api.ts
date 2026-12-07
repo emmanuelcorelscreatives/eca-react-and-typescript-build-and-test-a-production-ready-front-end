@@ -1,6 +1,6 @@
 export type Status = 'pending' | 'confirmed' | 'cancelled'
 export type Account = 'viewer' | 'editor'
-export type Booking = { id: string; guestName: string; status: Status; version: number }
+export type Booking = { id: string; guestName: string; status: Status; version: number; notes?: string | null }
 export type Identity = { account: Account; scope: string } | { account: null; scope: null }
 export type Filter = 'all' | Status
 
@@ -24,10 +24,11 @@ export function statusValue(value: unknown): value is Status {
 }
 
 export function decodeBooking(raw: unknown): Booking {
-  const { id, guestName, status, version } = object(raw)
+  const { id, guestName, status, version, notes } = object(raw)
   if (typeof id !== 'string' || !id || typeof guestName !== 'string' || !guestName || !statusValue(status) ||
       typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1) throw Error('Invalid booking record')
-  return { id, guestName, status, version }
+  if (notes !== undefined && notes !== null && (typeof notes !== 'string' || notes.length > 500)) throw Error('Invalid guest notes')
+  return { id, guestName, status, version, ...(notes !== undefined ? { notes } : {}) }
 }
 
 export async function identity(options?: RequestInit): Promise<Identity> {
@@ -53,8 +54,9 @@ export async function readBooking(id: string, signal: AbortSignal) {
   return record
 }
 
-export async function updateBooking(id: string, status: Status, version: number) {
-  const record = decodeBooking(await request(detailUrl(id), jsonWrite('PATCH', { status, version })))
+export async function updateBooking(id: string, status: Status, version: number, notes?: string) {
+  const record = decodeBooking(await request(detailUrl(id), jsonWrite('PATCH', { status, version, ...(notes !== undefined ? { notes } : {}) })))
+  if (notes !== undefined && record.notes !== notes) throw Error('Guest notes confirmation mismatch')
   if (record.id !== id || record.status !== status || record.version !== version + 1) throw Error('Unexpected update confirmation')
   return record
 }

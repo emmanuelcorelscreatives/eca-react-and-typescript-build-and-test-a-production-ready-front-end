@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 
 const statuses = new Set(['pending', 'confirmed', 'cancelled'])
 const initial = [
-  { id: 'BK-2048', guestName: 'Maya Chen', status: 'pending', version: 7 },
-  { id: 'BK-2049', guestName: 'Noah Reed', status: 'confirmed', version: 3 },
+  { id: 'BK-2048', guestName: 'Maya Chen', status: 'pending', version: 7, notes: null },
+  { id: 'BK-2049', guestName: 'Noah Reed', status: 'confirmed', version: 3, notes: null },
 ]
 
 // Disposable loopback fixture: choosing a persona is NOT real authentication.
@@ -18,12 +18,14 @@ export function bookingFixture({ editorPreview = false } = {}) {
           res.end(JSON.stringify(body))
         }
         const readBody = async () => {
-          let text = ''
+          const chunks = []
+          let length = 0
           for await (const chunk of req) {
-            text += chunk.toString()
-            if (Buffer.byteLength(text) > 1024) throw Error('Fixture body too large')
+            length += chunk.length
+            if (length > 4096) throw Error('Fixture body too large')
+            chunks.push(chunk)
           }
-          return JSON.parse(text)
+          return JSON.parse(Buffer.concat(chunks).toString('utf8'))
         }
         const token = /(?:^|;\s*)booking_lab=([a-f0-9-]+)/.exec(req.headers.cookie ?? '')?.[1]
         if (sessions.get(token)?.expiresAt <= Date.now()) sessions.delete(token)
@@ -62,11 +64,15 @@ export function bookingFixture({ editorPreview = false } = {}) {
           if (!record) return reply(404, { message: 'Booking not found.' })
           if (req.method === 'GET') return reply(200, record)
           if (req.method !== 'PATCH') return reply(405, { message: 'Method not supported.' })
-          const { status, version } = await readBody()
+          const body = await readBody()
+          const { status, version } = body
+          const hasNotes = Object.hasOwn(body, 'notes')
+          if (hasNotes && (typeof body.notes !== 'string' || body.notes.length > 500)) return reply(422, { message: 'Guest notes must be text of at most 500 characters.' })
           if (!statuses.has(status) || !Number.isSafeInteger(version)) return reply(422, { message: 'Provide a valid status and captured version.' })
           await new Promise(resolve => setTimeout(resolve, 350))
           if (sessions.get(token) !== session || session.expiresAt <= Date.now()) return reply(401, { message: 'Sign in again.' })
           if (record.version !== version) return reply(409, { message: 'The booking has a newer version.' })
+          if (hasNotes) record.notes = body.notes // Omission preserves; explicit empty clears.
           record.status = status
           record.version += 1
           return reply(200, record)

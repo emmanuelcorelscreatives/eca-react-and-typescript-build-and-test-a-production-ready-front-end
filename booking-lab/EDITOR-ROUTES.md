@@ -59,6 +59,11 @@ Build outputs are not standalone production backends or deployment artifacts.
    that a write failed: read the latest value before another save. Missing
    records, data loading/failure and chunk loading/failure are separate states.
 
+The [Guest notes recovery exercise](GUEST-NOTES.md) extends this same editor
+with bounded optional notes, keyboard/offline draft retention, and a mandatory
+fresh read before retrying an unconfirmed save. Older status-only callers remain
+compatible; explicit empty clears notes while omission preserves them.
+
 The status field is the existing versioned mutation contract. This does not
 invent guest/date/room updates or merge the independent earlier forms fixture.
 API state is per disposable session, not durable across sign-out/restart.
