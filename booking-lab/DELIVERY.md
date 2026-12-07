@@ -79,6 +79,13 @@ production recovery objective or frontend performance benchmark.
    “not applicable — local simulation”. Do not substitute an example recovery
    time, a fake Netlify deploy ID or an unaudited “known-good” label.
 
+## Diagnose a recovery record before claiming completion
+
+The [offline lesson43 exercise](recovery-exercise/README.md) separates wrong
+artifact, wrong API origin, failed journey and missing request evidence. Its
+supplied fictional records and standard-library tests do not contact a host or
+replace the actual byte checks above or the narrated browser/hosting checks.
+
 ## Public configuration and real hosting are separate
 
 The supplied checkpoints use embedded data or same-origin `/api`; they do not

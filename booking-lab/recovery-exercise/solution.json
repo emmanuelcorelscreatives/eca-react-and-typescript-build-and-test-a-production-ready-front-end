@@ -1,0 +1,19 @@
+{
+  "scope": "offline-practice-observations",
+  "knownGood": {
+    "mainAddress": "http://127.0.0.1:4173/",
+    "deployId": "fixture-baseline-A",
+    "apiOrigin": "http://127.0.0.1:4173"
+  },
+  "startedUtc": "2026-01-01T12:00:00Z",
+  "observed": {
+    "checkedAddress": "http://127.0.0.1:4173/",
+    "deployId": "fixture-baseline-A",
+    "requestUrl": "http://127.0.0.1:4173/api/bookings/BK-2048",
+    "freshRequestObserved": true,
+    "listPassed": true,
+    "detailPassed": true,
+    "checkedUtc": "2026-01-01T12:02:00Z"
+  },
+  "verifiedFinishUtc": "2026-01-01T12:02:10Z"
+}
