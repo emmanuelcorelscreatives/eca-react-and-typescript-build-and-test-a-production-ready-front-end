@@ -1,0 +1,11 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 6: Guided build: Typed React foundations
+Resource: Technical reference notes
+Purpose: Source grounding for the companion materials, separate from spoken narration and on-screen prompts.
+
+React’s TypeScript guidance supports describing component props with an interface or type and using .tsx for files containing JSX. ([react.dev](https://react.dev/learn/typescript?utm_source=openai))
+React documents mapping arrays to elements and giving mapped elements stable keys from their data. ([react.dev](https://react.dev/learn/rendering-lists?utm_source=openai))
+The TypeScript handbook documents literal unions for constraining values to named alternatives. ([typescriptlang.org](https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html?utm_source=openai))
+Vite documents the React and TypeScript starter template and its development-server workflow. ([vite.dev](https://vite.dev/guide/))
+Vite’s React and TypeScript starter package defines a build script that runs TypeScript checking before the Vite build; projects should still use the scripts documented in their own package file. ([raw.githubusercontent.com](https://raw.githubusercontent.com/vitejs/vite/main/packages/create-vite/template-react-ts/package.json))
+
+Verified course plan date: 2026-11-03

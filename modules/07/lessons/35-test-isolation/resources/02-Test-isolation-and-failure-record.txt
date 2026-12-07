@@ -1,0 +1,25 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 35: Test isolation
+Resource: Test isolation and failure record
+Purpose: Record starting conditions and compare a reproducible product failure with an unstable dependency without hiding the first failure.
+
+Test name:
+Run command and browser project:
+Date and time:
+Starting test-only booking identifier and values:
+How this test received fresh data:
+Did setup complete successfully? Evidence:
+Expected visible behavior:
+Observed assertion, page state, and relevant response:
+Dependency availability or startup observation:
+Result when run alone with zero retries:
+Result when repeated with zero retries:
+Result when run with related tests:
+Trace or report observation, if available:
+Working hypothesis and evidence for it:
+Change made:
+Focused rerun result:
+Related-group rerun result:
+
+Interpretation: First verify the starting data. A repeatable mismatch with a reachable application and expected dependency response calls for examining product behavior or the assertion. A failed setup or unavailable service calls for investigating that dependency; separately check whether the interface handles its actual response correctly. A pass on retry establishes differing outcomes, not the cause.
+
+Verified course plan date: 2026-11-03

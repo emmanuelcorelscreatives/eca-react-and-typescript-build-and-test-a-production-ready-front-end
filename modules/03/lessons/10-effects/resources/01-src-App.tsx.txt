@@ -1,0 +1,64 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 10: Effects
+Resource: src/App.tsx
+Purpose: Complete copyable booking-selection demonstration for the effect, dependency, and cleanup exercise.
+
+import { useEffect, useState } from 'react';
+
+function BookingSelection() {
+  const [bookingId, setBookingId] = useState<string | null>('B-101');
+
+  useEffect(() => {
+    if (bookingId === null) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      console.log('Escape handled for', bookingId);
+      setBookingId(null);
+    }
+
+    console.log('Subscribe for', bookingId);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      console.log('Unsubscribe for', bookingId);
+    };
+  }, [bookingId]);
+
+  return (
+    <section>
+      <label htmlFor="booking">Selected booking</label>{' '}
+      <select
+        id="booking"
+        value={bookingId ?? ''}
+        onChange={(event) => setBookingId(event.target.value || null)}
+      >
+        <option value="">No booking</option>
+        <option value="B-101">B-101</option>
+        <option value="B-102">B-102</option>
+      </select>
+      <p>
+        {bookingId
+          ? `Selected: ${bookingId}. Press Escape to clear.`
+          : 'No booking selected.'}
+      </p>
+    </section>
+  );
+}
+
+export default function App() {
+  const [showPanel, setShowPanel] = useState(true);
+
+  return (
+    <main>
+      <h1>Bookings dashboard</h1>
+      <button type="button" onClick={() => setShowPanel((shown) => !shown)}>
+        {showPanel ? 'Hide selection panel' : 'Show selection panel'}
+      </button>
+      {showPanel && <BookingSelection />}
+    </main>
+  );
+}
+
+
+Verified course plan date: 2026-11-03

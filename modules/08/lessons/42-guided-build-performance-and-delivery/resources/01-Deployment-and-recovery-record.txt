@@ -1,0 +1,27 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 42: Guided build: Performance and delivery
+Resource: Deployment and recovery record
+Purpose: Keep artifact, configuration, deployment, timing, and verification observations together.
+
+Exercise site or local simulation: ______
+Date and time zone: ______
+Known-good artifact path: ______
+Known-good version and checksum or artifact identifier: ______
+Candidate artifact path: ______
+Candidate version and checksum or artifact identifier: ______
+Expected public API address and other public configuration, known-good: ______
+Expected public API address and other public configuration, candidate: ______
+Known-good Netlify deploy identifier and deploy-specific address: ______
+Known-good main-address version, direct-route, and API observations: ______
+Candidate Netlify deploy identifier and deploy-specific address: ______
+Candidate main-address version, direct-route, and API observations: ______
+Rollback decision and reason: ______
+Timer start, including time zone: ______
+Rollback action and selected deploy identifier: ______
+Restored main-address version, direct-route, and API observations: ______
+Timer stop, including time zone: ______
+Elapsed recovery time: ______
+Unpassed or unobserved checks: ______
+Automatic-publishing risk or follow-up: ______
+For a local exercise, write 'not applicable — local simulation' in Netlify deployment fields. Record measured values, not example values. Netlify documents manual production uploads and publishing previous deploys; Vite documents build-time client variables and local preview behavior. ([docs.netlify.com](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/?utm_source=openai))
+
+Verified course plan date: 2026-11-03

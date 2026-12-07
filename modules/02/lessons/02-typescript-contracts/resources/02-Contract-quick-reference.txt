@@ -1,0 +1,11 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 2: TypeScript contracts
+Resource: Contract quick reference
+Purpose: A short reference for reading and adapting the example.
+
+An interface describes an object’s expected properties; required properties must be supplied by a matching object. ([typescriptlang.org](https://www.typescriptlang.org/docs/handbook/2/objects?utm_source=openai))
+A string literal type such as 'pending' accepts that specific string, and a union permits one of its listed alternatives. ([typescriptlang.org](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai))
+When union members have distinct literal status values, checking status narrows the value to the matching member. ([typescriptlang.org](https://www.typescriptlang.org/docs/handbook/2/narrowing))
+An optional property does not promise that its value is present; it must be handled as potentially missing. ([typescriptlang.org](https://www.typescriptlang.org/docs/handbook/2/objects.html?utm_source=openai))
+Assigning a value left after a switch to never can reveal an unhandled union member. ([typescriptlang.org](https://www.typescriptlang.org/docs/handbook/2/narrowing.html?utm_source=openai))
+
+Verified course plan date: 2026-11-03

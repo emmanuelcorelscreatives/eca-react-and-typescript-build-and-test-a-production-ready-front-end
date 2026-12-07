@@ -1,0 +1,127 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 20: Typed form models
+Resource: Booking record and editable draft example
+Purpose: Copyable example files for the record, draft conversion, sample data, and editor.
+
+src/types/booking.ts
+```ts
+export interface Booking {
+  id: string;
+  guestName: string;
+  checkIn: string;
+  checkOut: string;
+  notes: string | null;
+  status: "pending" | "confirmed" | "cancelled";
+  totalCents: number;
+  updatedAt: string;
+}
+```
+
+src/features/bookings/bookingDraft.ts
+```ts
+import type { Booking } from "../../types/booking";
+
+export type BookingDraft = {
+  guestName: string;
+  checkIn: string;
+  checkOut: string;
+  notes: string;
+};
+
+export function toBookingDraft(booking: Booking): BookingDraft {
+  return {
+    guestName: booking.guestName,
+    checkIn: booking.checkIn,
+    checkOut: booking.checkOut,
+    notes: booking.notes ?? "",
+  };
+}
+```
+
+src/features/bookings/bookingExample.ts
+```ts
+import type { Booking } from "../../types/booking";
+import { toBookingDraft } from "./bookingDraft";
+
+export const sampleBooking: Booking = {
+  id: "BK-1042",
+  guestName: "Maya Chen",
+  checkIn: "2026-11-12",
+  checkOut: "2026-11-15",
+  notes: null,
+  status: "confirmed",
+  totalCents: 48000,
+  updatedAt: "2026-11-01T10:00:00Z",
+};
+
+export const exampleDraft = toBookingDraft(sampleBooking);
+```
+
+src/features/bookings/BookingEditor.tsx
+```tsx
+import { useState } from "react";
+import type { Booking } from "../../types/booking";
+import { toBookingDraft } from "./bookingDraft";
+import type { BookingDraft } from "./bookingDraft";
+
+export function BookingEditor({ booking }: { booking: Booking }) {
+  const [draft, setDraft] = useState<BookingDraft>(
+    () => toBookingDraft(booking)
+  );
+
+  function updateField(field: keyof BookingDraft, value: string) {
+    setDraft((current) => ({ ...current, [field]: value }));
+  }
+
+  return (
+    <section aria-label="Booking details">
+      <p>Booking {booking.id} · {booking.status}</p>
+
+      <label>
+        Guest name
+        <input
+          value={draft.guestName}
+          onChange={(event) =>
+            updateField("guestName", event.target.value)
+          }
+        />
+      </label>
+
+      <label>
+        Check-in
+        <input
+          type="date"
+          value={draft.checkIn}
+          onChange={(event) =>
+            updateField("checkIn", event.target.value)
+          }
+        />
+      </label>
+
+      <label>
+        Check-out
+        <input
+          type="date"
+          value={draft.checkOut}
+          onChange={(event) =>
+            updateField("checkOut", event.target.value)
+          }
+        />
+      </label>
+
+      <label>
+        Notes
+        <textarea
+          value={draft.notes}
+          onChange={(event) =>
+            updateField("notes", event.target.value)
+          }
+        />
+      </label>
+    </section>
+  );
+}
+```
+
+When a detail screen replaces one booking with another while keeping the editor component mounted, render it with a booking-specific key: `<BookingEditor key={booking.id} booking={booking} />`.
+
+Verified course plan date: 2026-11-03

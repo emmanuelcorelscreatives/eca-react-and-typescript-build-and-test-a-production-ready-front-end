@@ -1,0 +1,41 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 5: Toolchain
+Resource: Toolchain command and record sheet
+Purpose: Keep the setup commands and environment details together for a repeatable install.
+
+Primary demonstration: Windows PowerShell. Run the same npm commands in a macOS or Linux terminal.
+
+1. Install Node.js 24.22.2 from nodejs.org for your operating system. In a fresh terminal, run:
+node -v
+npm -v
+Record both observed outputs. Confirm that node -v reports v24.22.2.
+
+2. Check registry access and inspect published license metadata:
+npm view create-vite@9.3.3 version
+npm view react license
+Check access and license terms separately for any private packages you add.
+
+3. Create and enter the starter:
+npm create vite@9.3.3 booking-toolchain -- --template react-ts
+cd booking-toolchain
+
+4. Add the separate check script:
+npm pkg set "scripts.typecheck=tsc -b"
+Confirm in package.json that dev is vite, build is tsc -b && vite build, and typecheck is tsc -b.
+
+5. Install and verify the recorded dependency tree:
+npm install
+npm ci
+Keep package.json and the generated package-lock.json together. Keep tsconfig.json, tsconfig.app.json, and tsconfig.node.json unchanged for this baseline.
+
+6. Create toolchain-record.txt with: Node.js 24.22.2; your observed npm version; create-vite 9.3.3; npm run dev; npm run build; npm run typecheck. Do not substitute an estimated npm version.
+
+7. In the project folder, start development:
+npm run dev
+Open the local address printed by Vite. Leave that terminal running.
+
+8. In a second terminal in the same folder, run:
+npm run typecheck
+npm run build
+Check actual diagnostics if either command fails. After a successful build, inspect dist. To reproduce the dependency installation later, use npm ci with the saved package.json and package-lock.json.
+
+Verified course plan date: 2026-11-03

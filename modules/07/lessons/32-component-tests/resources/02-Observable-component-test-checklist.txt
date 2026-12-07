@@ -1,0 +1,20 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 32: Component tests
+Resource: Observable component-test checklist
+Purpose: Helps students review whether a component test asserts behavior through accessible queries.
+
+[ ] Name the test after behavior a person can observe.
+[ ] Render the production component with small, explicit input data.
+[ ] Call userEvent.setup() inside the test before rendering.
+[ ] Prefer getByRole with an accessible name for interactive controls.
+[ ] Assert the meaningful initial state before performing the action.
+[ ] Perform the action through the rendered control rather than calling a prop directly.
+[ ] Await user-event interactions.
+[ ] Assert the visible response: selected value, text, enabled state, or rendered content.
+[ ] Use getBy when an element should exist immediately.
+[ ] Use queryBy when proving that an element is absent.
+[ ] Use findBy when an element should appear after asynchronous work.
+[ ] Use within when the same role or text may appear in more than one region.
+[ ] Avoid coupling the test to CSS classes, private state, helper functions, or component structure.
+[ ] Run the focused test and confirm that the intended behavior passes.
+
+Verified course plan date: 2026-11-03

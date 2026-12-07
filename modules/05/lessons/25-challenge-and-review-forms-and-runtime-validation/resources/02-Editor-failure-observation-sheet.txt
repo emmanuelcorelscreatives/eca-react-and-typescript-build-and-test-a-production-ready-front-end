@@ -1,0 +1,29 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 25: Challenge and review: Forms and runtime validation
+Resource: Editor failure observation sheet
+Purpose: Capture entered values, controlled responses, and visible state before and after the repair.
+
+Initial saved booking: B-104; Maya Chen; 2 nights. Refresh between cases when instructed.
+
+Case 1 — local invalid input
+Entered draft: Guest name empty; Nights 2.
+Action: Save booking.
+Expected after repair: saved booking remains Maya Chen, 2 nights; Guest name input remains empty; required-name error appears. No call to saveBooking occurs.
+Before repair, record: saved booking ______; draft inputs ______; message/errors ______.
+After repair, record: saved booking ______; draft inputs ______; message/errors ______.
+
+Case 2 — controlled rejection after local validation
+Refresh. Entered draft: Guest name Reserved; Nights 2.
+Controlled save result: ok false; status 422; Guest name error ‘Reserved is not available for this booking.’
+Expected after repair: saved booking remains Maya Chen, 2 nights; draft retains Reserved and 2; rejection error appears.
+Before repair, record: saved booking ______; draft inputs ______; message/errors ______.
+After repair, record: saved booking ______; draft inputs ______; message/errors ______.
+
+Case 3 — accepted edit
+From the retained rejected draft, replace Reserved with Jordan Lee; keep Nights 2; save.
+Controlled save result: ok true; status 200; accepted values Jordan Lee and 2.
+Expected: saved booking and draft both show Jordan Lee and 2; message says Saved.
+Observed: saved booking ______; draft inputs ______; message/errors ______.
+
+Repair check: Identify every setSaved, setDraft, and success-message call in your handler. For each call, write the outcome that permits it: local validation failure, rejected save, or accepted save. Keep the rejected draft intact.
+
+Verified course plan date: 2026-11-03

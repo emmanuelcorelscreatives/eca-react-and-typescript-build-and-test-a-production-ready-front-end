@@ -1,0 +1,42 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 36: Guided build: Automated quality
+Resource: Automated quality suite notes
+Purpose: A reusable project record for the suite’s commands, fixture contract, test boundaries, and repeatable setup.
+
+Place this text in TESTING.md and replace the example booking names, routes, labels, and request paths with the ones exported or rendered by your project.
+
+RUN FROM THE PROJECT ROOT
+Install if absent: npm install -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom
+Install if absent: npm install -D @playwright/test
+Install the selected browser: npx playwright install chromium
+Run unit and component checks once: npm run test:unit
+Run the browser checks: npm run test:e2e
+Run both groups in order: npm run test:all
+
+PACKAGE SCRIPTS
+"test:unit": "vitest run"
+"test:e2e": "playwright test"
+"test:all": "npm run test:unit && npm run test:e2e"
+
+VITEST SETUP
+Keep the existing Vite plugins in vite.config.ts. Configure the test environment as jsdom, setupFiles as ['./src/test/setup.ts'], include as ['src/**/*.test.{ts,tsx}'], and unstubGlobals as true. In src/test/setup.ts, import '@testing-library/jest-dom/vitest'; import { cleanup } from '@testing-library/react'; import { afterEach } from 'vitest'; call afterEach(cleanup). If TypeScript does not recognize the DOM matchers, include the setup file in the applicable TypeScript project and add the jest-dom types without discarding types already required by that project.
+
+FIXTURE CONTRACT
+Keep two complete, type-checked booking records in src/test/fixtures/bookings.ts. Example distinguishing values: b-101 / Ava Stone and b-102 / another guest. Preserve every field required by the real Booking type. Return fresh records for tests that modify data. Match the real list-response wrapper and detail-response body when using these fixtures at a request boundary; an array and an object are not interchangeable if the application expects a wrapper.
+
+CHECKS AND THEIR BOUNDARIES
+Unit: call the existing filterBookings export with two records and a guest search; assert the matching ID and the empty-result case. Adapt the call to the function’s actual signature.
+Component interaction: render the existing booking search control with a callback spy. Query its textbox by its real accessible name, type with userEvent.setup(), await the interaction, and assert the communicated value.
+Component request case: replace the list’s actual request boundary. Return a 503 response first and a valid fixture response second. Assert the visible error, activate the actual Retry button, and await the visible booking. Restore replacements between tests.
+Intercepted browser case: register list and detail handlers before navigation. Open the actual booking-list route, activate the booking’s accessible link, assert the detail route and heading, go back, and assert the list again. These handlers provide deterministic UI data; they do not test live API authorization.
+Live-service case: keep the previously established browser journey separate. Run its documented service startup and data reset before relying on it.
+
+PLAYWRIGHT SERVER
+For a Vite dev script, a dedicated local port can be configured with command 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort', URL and baseURL 'http://127.0.0.1:4173', and reuseExistingServer false. Use testDir './e2e' and a Chromium project for this first suite. Adapt the startup command if the actual application uses another script or requires additional services.
+
+WHEN A CHECK FAILS
+Read the failing test name and assertion first. Compare the fixture with the real data contract; compare role-based queries with the rendered accessible names; compare request handlers with the request actually made. Rerun the affected test group, then run test:all. Record a real run’s outcome only after running it.
+
+RUNNABLE COMPANION
+The booking-lab folder supplies the actual locked scripts and tests. Its separate QUALITY.md maps the independent lesson32/33/35/37 fixtures and MSW3 strict setup; its SERVER-STATE.md maps the HTTP contract. Do not assume a bare-array mock from lesson33 can feed the wrapped list decoder in the server-state app. Browser acceptance remains separate from unit mocks.
+
+Verified course plan date: 2026-11-03

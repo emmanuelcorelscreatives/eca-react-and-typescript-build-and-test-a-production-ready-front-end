@@ -1,0 +1,11 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 47: Release decision
+Resource: Instructor source grounding
+Purpose: Backstage verification for the demonstrated editor action and the distinction between interface guards, authorization evidence, and residual risk.
+
+Visual Studio Code supports saving Markdown files and opening a Markdown preview beside the editor. ([code.visualstudio.com](https://code.visualstudio.com/docs/languages/markdown?pubDate=20260121&utm_source=openai))
+
+Authorization checks belong on the server side, and permissions should be validated for requests rather than inferred from the presence or absence of interface controls. ([cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html?utm_source=openai))
+
+A risk decision can leave residual risk; recording that risk and the response to it is part of a defensible decision. ([nvlpubs.nist.gov](https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-37r1.pdf?utm_source=openai))
+
+Verified course plan date: 2026-11-03

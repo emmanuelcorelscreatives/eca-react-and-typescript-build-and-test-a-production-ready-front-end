@@ -1,0 +1,7 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 18: Guided build: Routing and accessible screens
+Resource: Implementation references
+Purpose: Source grounding for the routing and accessibility choices.
+
+React Router documents BrowserRouter setup, declarative routes, Link navigation, route parameters, and search parameters. ([reactrouter.com](https://reactrouter.com/start/declarative/installation?utm_source=openai)) React documents focusing a rendered element through a DOM reference or effect; W3C guidance supports native links and visible keyboard navigation. ([react.dev](https://react.dev/reference/react/useRef?utm_source=openai)) Chrome documents the responsive device toolbar used for the narrow-width check. ([developer.chrome.com](https://developer.chrome.com/docs/devtools/device-mode?authuser=1004904077&utm_source=openai))
+
+Verified course plan date: 2026-11-03

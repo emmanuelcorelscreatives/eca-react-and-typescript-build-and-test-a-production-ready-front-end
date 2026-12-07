@@ -1,0 +1,64 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 4: Props and events
+Resource: Booking card prop-contract example
+Purpose: A complete, copyable version of the typed component and its valid shell usage.
+
+type BookingSummary = {
+  id: string;
+  guestName: string;
+};
+
+type BookingCardProps =
+  | {
+      booking: BookingSummary;
+      variant: "selectable";
+      onSelect: (bookingId: BookingSummary["id"]) => void;
+    }
+  | {
+      booking: BookingSummary;
+      variant: "display";
+      onSelect?: never;
+    };
+
+function BookingCard(props: BookingCardProps) {
+  const { booking } = props;
+
+  return (
+    <li>
+      <span>{booking.guestName}</span>
+      {props.variant === "selectable" && (
+        <button type="button" onClick={() => props.onSelect(booking.id)}>
+          View booking
+        </button>
+      )}
+    </li>
+  );
+}
+
+export default function DashboardShell() {
+  const booking: BookingSummary = {
+    id: "bk-104",
+    guestName: "Maya Chen",
+  };
+
+  function handleSelect(bookingId: BookingSummary["id"]): void {
+    console.log(bookingId);
+  }
+
+  return (
+    <main>
+      <h1>Bookings</h1>
+      <ul>
+        <BookingCard
+          booking={booking}
+          variant="selectable"
+          onSelect={handleSelect}
+        />
+      </ul>
+    </main>
+  );
+}
+
+Alternative valid display-only use, in place of the selectable call:
+<BookingCard booking={booking} variant="display" />
+
+Verified course plan date: 2026-11-03

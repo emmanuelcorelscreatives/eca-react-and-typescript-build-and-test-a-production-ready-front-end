@@ -1,0 +1,19 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 40: Deployment configuration
+Resource: Public build configuration example
+Purpose: Provide a copyable example of the documented public setting and the small client configuration module.
+
+.env.example
+VITE_API_BASE_URL=https://api.example.test
+
+src/config.ts
+const value = import.meta.env.VITE_API_BASE_URL;
+if (!value) throw new Error('Missing VITE_API_BASE_URL');
+export const apiBaseUrl = value;
+
+.gitignore additions, if not already present:
+.env.local
+.env.*.local
+
+The example address is a non-working placeholder. Supply an approved public API origin to each real build. Never add a confidential credential to a VITE_-prefixed variable.
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,13 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 17: Responsive layout
+Resource: Responsive booking dashboard check
+Purpose: A compact implementation and viewport-check companion for the lesson.
+
+□ Keep existing navigation links and booking actions in the markup; change their layout with a viewport-width media query rather than creating separate sets of links. A max-width query applies its rules at that width and below. ([developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using))
+□ Use a flexible main grid column, such as minmax(0, 1fr), and min-width: 0 on the main area so wide descendants can be contained.
+□ Preserve the booking table and its row and column headings. A table represents related data in rows and columns, and scope can identify header relationships. ([developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/table))
+□ Put overflow-x: auto on the table wrapper, not the whole page. The table can scroll independently while surrounding content reflows. ([w3.org](https://www.w3.org/WAI/WCAG21/Understanding/reflow))
+□ Give a scrollable, named region tabIndex={0} when keyboard users need to focus and scroll it; zero puts that region in the normal Tab sequence. Keep a visible focus style. ([developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex))
+□ In Chrome DevTools, choose Toggle device toolbar and Responsive, then enter widths of 320 and 375 pixels; also check an intermediate and a wide width. The responsive toolbar accepts specific width values. ([developer.chrome.com](https://developer.chrome.com/docs/devtools/device-mode))
+□ At every checked width, reach every navigation link, booking field, and View action. Confirm that only the table needs horizontal scrolling and that the page heading stays within the viewport.
+
+Verified course plan date: 2026-11-03

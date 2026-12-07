@@ -1,0 +1,48 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 35: Test isolation
+Resource: booking-isolation.spec.ts
+Purpose: A runnable Playwright test of per-test booking data isolation, independent of an application server.
+
+Save as tests/booking-isolation.spec.ts in a project with @playwright/test installed.
+
+import { test as base, expect } from '@playwright/test';
+
+type Booking = {
+  id: string;
+  guest: string;
+  status: 'confirmed' | 'cancelled';
+};
+
+const seedBooking: Booking = {
+  id: '42',
+  guest: 'Avery',
+  status: 'confirmed',
+};
+
+const test = base.extend<{ booking: Booking }>({
+  booking: async ({}, use) => {
+    const booking = { ...seedBooking };
+    await use(booking);
+  },
+});
+
+test('editing one booking changes only its own copy', async ({ booking }) => {
+  booking.guest = 'Morgan';
+  expect(booking.guest).toBe('Morgan');
+});
+
+test('each booking starts with seed values', async ({ booking }) => {
+  expect(booking).toEqual(seedBooking);
+});
+
+Run:
+npx playwright test tests/booking-isolation.spec.ts --workers=1 --repeat-each=5 --retries=0
+
+Run the second test alone:
+npx playwright test tests/booking-isolation.spec.ts --grep "each booking starts with seed values" --retries=0
+
+For a failure trace:
+npx playwright test tests/booking-isolation.spec.ts --grep "each booking starts with seed values" --retries=0 --trace=retain-on-failure
+
+The fixture has only top-level string values. Copy nested mutable values separately if you extend the booking type. In a browser journey, use this per-test-data pattern with the application’s actual booking requests or with a verified server-side data setup; this file itself does not test a dashboard screen.
+
+Verified course plan date: 2026-11-03

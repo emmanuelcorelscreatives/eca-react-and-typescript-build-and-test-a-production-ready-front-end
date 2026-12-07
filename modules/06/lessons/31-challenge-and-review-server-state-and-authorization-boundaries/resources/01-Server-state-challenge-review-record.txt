@@ -1,0 +1,27 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 31: Challenge and review: Server state and authorization boundaries
+Resource: Server-state challenge review record
+Purpose: Record reproducible observations for the failed-change and denied-operation scenarios without retaining session secrets.
+
+Make one copy of this section per scenario.
+
+Scenario name:
+Booking identifier used in the exercise:
+Permitted role of the identity used:
+Intended operation:
+Original visible booking value:
+Provisional visible value, if observed:
+Request method and route shape, with sensitive values removed:
+Observed response status:
+Safe summary of server response:
+Visible value and feedback after response:
+Value after reload or independent read:
+List and detail agree? Record what you observed:
+Code corrected, if any:
+Observed result of repeat run:
+Remaining mismatch, if any:
+
+Do not include passwords, tokens, authorization headers, cookies, personal booking details, or a full copied request.
+
+Reference notes: Chrome DevTools provides the Network request's Headers, Payload, and Response views and a Preserve log control. ([developer.chrome.com](https://developer.chrome.com/docs/devtools/network/reference/?hl=en&utm_source=openai)) A 403 response indicates refusal of a request the server understood; 401 indicates an authentication problem, so compare either response with the supplied scenario's contract. ([developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403?utm_source=openai)) With fetch, an HTTP error response still fulfills the fetch promise; check the response status before treating the mutation as successful. ([developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch?utm_source=openai)) For a cache-based optimistic update, saving previous data for rollback and refreshing affected queries after settlement are documented recovery techniques. ([tanstack.com](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates?utm_source=openai))
+
+Verified course plan date: 2026-11-03

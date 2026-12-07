@@ -1,0 +1,39 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 30: Guided build: Server state and authorization boundaries
+Resource: Booking API integration and run log
+Purpose: Keep the example request mapping, development connection, and live-versus-fixture observations together without storing credentials.
+
+EXAMPLE MAPPING — replace names and paths with the supplied API contract
+List: GET /api/bookings → booking collection
+Detail: GET /api/bookings/:id → one booking
+Update: PATCH /api/bookings/:id with { status, version } → accepted booking
+Example booking fields: id, guestName, status, version
+Example conflict: HTTP 409. Example refusal: HTTP 403. Use the actual documented status and concurrency mechanism if they differ.
+
+DEVELOPMENT CONNECTION
+In .env.local, set API_PROXY_TARGET to the supplied API origin. Do not put a credential in this value or in a VITE_-prefixed setting. Configure Vite's development proxy for /api to use API_PROXY_TARGET; restart with npm run dev. Keep fetch calls on the same-origin /api path. Arrange the /api route separately in the deployed environment.
+
+ADAPTER CHECK
+[ ] List and detail requests use the documented paths and methods.
+[ ] Update sends the draft's captured version, not a version silently replaced on refetch.
+[ ] The existing runtime decoder checks successful response bodies.
+[ ] Non-OK responses retain their HTTP status; a network failure remains distinct.
+[ ] Existing identity handling supplies the request's session; no client-supplied role claims are added.
+
+VIEW CHECK
+[ ] The list and detail query keys identify the records they fetch.
+[ ] A successful update invalidates the affected list and detail queries.
+[ ] A refused update leaves the draft available and displays no saved confirmation.
+[ ] Conflict feedback offers a deliberate read of the latest booking.
+[ ] Denial feedback does not claim that an old version caused the refusal.
+
+RUN LOG — fill from observation, not expectation
+role | bookingId | action | status | source: API or fixture | visible outcome
+_____ | _____ | list read | _____ | _____ | _____
+_____ | _____ | detail read | _____ | _____ | _____
+_____ | _____ | accepted update and follow-up read | _____ | _____ | _____
+_____ | _____ | old-version update | _____ | _____ | _____
+_____ | _____ | restricted request | _____ | _____ | _____
+
+Record an account role, never its password, cookie, or token. A controlled fixture verifies repeatable UI handling; only an actual API response is evidence about server behavior.
+
+Verified course plan date: 2026-11-03

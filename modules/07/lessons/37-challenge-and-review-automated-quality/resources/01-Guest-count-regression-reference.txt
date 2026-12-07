@@ -1,0 +1,109 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 37: Challenge and review: Automated quality
+Resource: Guest-count regression reference
+Purpose: Complete small React component and component tests for a disposable run of the green–red–green exercise. Adapt the test to an existing dashboard editor rather than overwriting it.
+
+Reference path: src/booking/BookingEditor.tsx
+
+import { useState } from 'react'
+
+type BookingEditorProps = {
+  onSave: (guestCount: number) => void
+}
+
+export function BookingEditor({ onSave }: BookingEditorProps) {
+  const [draft, setDraft] = useState('2')
+  const [error, setError] = useState('')
+
+  function save() {
+    const count = Number(draft)
+    if (!Number.isInteger(count) || count < 1 || count > 6) {
+      setError('Enter 1 to 6 guests.')
+      return
+    }
+
+    setError('')
+    onSave(count)
+  }
+
+  return (
+    <div>
+      <label htmlFor="guest-count">Guests</label>
+      <input
+        id="guest-count"
+        type="number"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <button type="button" onClick={save}>Save booking</button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  )
+}
+
+Reference path: src/booking/BookingEditor.test.tsx
+
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, test, vi } from 'vitest'
+import { BookingEditor } from './BookingEditor'
+
+afterEach(cleanup)
+
+test('accepts six guests', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn<(guestCount: number) => void>()
+  render(<BookingEditor onSave={onSave} />)
+
+  const guests = screen.getByRole('spinbutton', { name: 'Guests' })
+  await user.clear(guests)
+  await user.type(guests, '6')
+  await user.click(screen.getByRole('button', { name: 'Save booking' }))
+
+  expect(onSave).toHaveBeenCalledExactlyOnceWith(6)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('rejects seven guests and keeps the draft', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn<(guestCount: number) => void>()
+  render(<BookingEditor onSave={onSave} />)
+
+  const guests = screen.getByRole('spinbutton', { name: 'Guests' })
+  await user.clear(guests)
+  await user.type(guests, '7')
+  await user.click(screen.getByRole('button', { name: 'Save booking' }))
+
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter 1 to 6 guests.')
+  expect(guests).toHaveValue(7)
+  expect(onSave).not.toHaveBeenCalled()
+})
+
+test('rejects zero guests', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn<(guestCount: number) => void>()
+  render(<BookingEditor onSave={onSave} />)
+
+  const guests = screen.getByRole('spinbutton', { name: 'Guests' })
+  await user.clear(guests)
+  await user.type(guests, '0')
+  await user.click(screen.getByRole('button', { name: 'Save booking' }))
+
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter 1 to 6 guests.')
+  expect(onSave).not.toHaveBeenCalled()
+})
+
+Seed only the production condition:
+Original: if (!Number.isInteger(count) || count < 1 || count > 6) {
+Seeded:   if (!Number.isInteger(count) || count < 1) {
+Repair:   restore the original condition without changing the tests.
+
+Run from the project root, using the Vitest and Testing Library dependencies configured in the preceding stage:
+npx vitest run src/booking/BookingEditor.test.tsx
+npx vitest run
+npx playwright test
+
+Run the focused command once before the seed, once with the seed, and once after the repair. Run the wider commands after the repair. The Playwright command applies when the preceding stage has configured browser journeys.
+
+Verified course plan date: 2026-11-03

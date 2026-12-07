@@ -1,0 +1,18 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 6: Guided build: Typed React foundations
+Resource: Environment record
+Purpose: Fill in observed local command results and retain the record with the project files.
+
+environment-record.txt
+
+Project: Typed booking dashboard
+Node version reported by node --version: [paste actual output]
+npm version reported by npm --version: [paste actual output]
+Development command used: [enter the documented command]
+Local page checked against sample records: [record what you observed]
+Type-check command used: [enter the documented command]
+Type-check result: [record actual exit result or error]
+Build command used: [enter the documented command]
+Build result: [record actual exit result or error]
+Files retained: changed src files, package.json, and package-lock.json if this project uses npm.
+
+Verified course plan date: 2026-11-03

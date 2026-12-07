@@ -1,0 +1,36 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 46: Operational notes
+Resource: Operational diagnosis commands
+Purpose: A compact command reference for verifying the local toolchain, installing locked dependencies, listing safe configuration names, running configured browser evidence, and reviewing documentation changes.
+
+# Tool versions
+node --version
+npm --version
+
+# Clean locked installation when package-lock.json is committed
+npm ci
+
+# Display the scripts defined by package.json
+npm run
+
+# Common project commands; confirm the exact names in package.json
+npm run dev
+npm run typecheck
+npm run build
+npm test
+
+# Inspect configured browser projects in playwright.config.ts before choosing a name
+npx playwright test --project=chromium
+
+# List Vite configuration names without values on macOS or Linux
+grep '^VITE_' .env.local | cut -d= -f1
+
+# List Vite configuration names without values in PowerShell
+Get-Content .env.local | Where-Object { $_ -match '^VITE_' } | ForEach-Object { ($_ -split '=',2)[0] }
+
+# Review tracked and staged files
+git status --short
+
+# Inspect the operational documentation, safe example configuration, and ignore rules
+git diff -- OPERATIONS.md .env.example .gitignore
+
+Verified course plan date: 2026-11-03

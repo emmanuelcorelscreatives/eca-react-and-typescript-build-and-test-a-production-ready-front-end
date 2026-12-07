@@ -1,0 +1,29 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 42: Guided build: Performance and delivery
+Resource: Exercise commands
+Purpose: Provide a copyable command sequence for the Netlify path and the separate local simulation.
+
+From the project root, after checking that the artifact paths refer to your preserved builds:
+
+Netlify path:
+npm install -g netlify-cli
+netlify login
+netlify link
+netlify deploy --prod --dir=releases/known-good
+netlify deploy --prod --dir=releases/candidate
+
+For rollback, use the verified known-good deploy's Publish deploy control in the Netlify project's Deploys view. Do not replace the saved artifact or rebuild it during the timed exercise.
+
+Local simulation, POSIX shell only:
+mkdir -p simulation/live
+cp -R releases/candidate/. simulation/live/
+npx vite preview --outDir simulation/live --port 4173 --strictPort
+# Check http://localhost:4173, then stop the preview server. Start the timer before replacement.
+rm -rf simulation/live
+mkdir -p simulation/live
+cp -R releases/known-good/. simulation/live/
+npx vite preview --outDir simulation/live --port 4173 --strictPort
+# Verify the restored local build before stopping the timer.
+
+The local sequence replaces only simulation/live; do not run its removal command against a directory containing an artifact you need to preserve. The preview server is for local inspection, not public hosting. ([docs.netlify.com](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/?utm_source=openai))
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,38 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 44: Acceptance criteria
+Resource: Eight-stage acceptance matrix
+Purpose: A copyable starting point for linking each project outcome to observable behavior and evidence actually inspected.
+
+# Acceptance matrix
+
+Use the row IDs to trace the eight stage outcomes. An evidence target is a search plan, not a verified result. Replace a blank verified pointer only after inspecting the test, observation, or artifact. Keep the status honest: Unlinked, Partial, Covered, or Not run for an unperformed manual check.
+
+| ID and requirement | Observable behavior to check | Evidence to inspect | Verified pointer | Status |
+| --- | --- | --- | --- | --- |
+| 01 Typed React foundations | The dashboard shell displays bookings from the supplied sample data. | Inspect the rendered sample-data view and the documented type-check or build result. |  | Unlinked |
+| 02 State and effects | Filtering changes the visible bookings; the multi-step selection flow does not leave an inconsistent selection. | Inspect interaction assertions or record the exact manual interactions and outcomes. |  | Unlinked |
+| 03 Routing and accessible screens | Open list and detail screens, return with useful navigation state, directly open a detail address, and reach not-found for an unknown route. | Inspect a browser journey or repeatable route checks that assert the visible screens. |  | Unlinked |
+| 04 Forms and runtime validation | Invalid values show actionable errors without losing the draft; a rejected save also leaves a recoverable draft. | Inspect assertions for both the invalid-input case and the rejected-response case, or record separate manual checks. |  | Unlinked |
+| 05 Server state and authorization | Booking views communicate loading, empty, and failed responses; denied or conflicting changes show appropriate feedback. | Inspect controlled-response checks and evidence of server denial, not only a hidden UI control. |  | Unlinked |
+| 06 Automated quality | Documented component, controlled-network, and browser checks can be run and their user-visible assertions inspected. | Inspect the actual commands, tests, assertions, and recorded run evidence. |  | Unlinked |
+| 07 Performance and delivery | The delivered route loads with the expected build identity or configuration; a restored artifact can be identified after rollback. | Inspect a relevant measurement, build identifier, deployment record, or repeatable browser check. |  | Unlinked |
+| 08 Integrated-project review | Submitted materials let a reviewer inspect the dashboard journey, tests, and recovery record. | Inspect the actual submission instructions and the artifacts they identify. |  | Unlinked |
+
+Detailed check for row 04 — invalid input:
+- Starting state: an editable booking is open.
+- Action: clear a required value and attempt to save.
+- Expected visible result: a relevant field error appears and the entered draft remains available.
+- Test or recorded observation inspected: ____________________
+- Observed result: ____________________
+- Status: Not run
+
+Detailed check for row 04 — rejected server save:
+- Starting state: an editable booking contains a draft.
+- Action: submit a change that receives a rejected response.
+- Expected visible result: useful feedback appears and the draft remains available.
+- Test or recorded observation inspected: ____________________
+- Observed result: ____________________
+- Status: Not run
+
+For each row, record an exact test file and assertion, or a reproducible manual observation and its retained artifact. If only part of a row is supported, mark Partial and name the smallest missing check. Do not enter a passing result before performing or inspecting the check.
+
+Verified course plan date: 2026-11-03

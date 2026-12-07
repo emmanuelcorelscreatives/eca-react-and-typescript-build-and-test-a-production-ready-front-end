@@ -1,0 +1,43 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 8: Local state
+Resource: BookingViewChoice.tsx
+Purpose: Complete component source for the demonstrated local-choice interaction.
+
+import { useState } from 'react';
+
+type BookingView = 'all' | 'pending';
+
+export function BookingViewChoice() {
+  const [bookingView, setBookingView] = useState<BookingView>('all');
+
+  return (
+    <>
+      <fieldset>
+        <legend>Booking view</legend>
+        <label>
+          <input
+            type="radio"
+            name="booking-view"
+            value="all"
+            checked={bookingView === 'all'}
+            onChange={() => setBookingView('all')}
+          />
+          All bookings
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="booking-view"
+            value="pending"
+            checked={bookingView === 'pending'}
+            onChange={() => setBookingView('pending')}
+          />
+          Pending bookings
+        </label>
+      </fieldset>
+      <p>Selected view: {bookingView === 'all' ? 'All bookings' : 'Pending bookings'}</p>
+    </>
+  );
+}
+
+
+Verified course plan date: 2026-11-03

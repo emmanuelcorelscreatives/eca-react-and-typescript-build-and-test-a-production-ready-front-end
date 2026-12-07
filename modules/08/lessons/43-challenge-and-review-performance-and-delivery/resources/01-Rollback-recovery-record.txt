@@ -1,0 +1,43 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 43: Challenge and review: Performance and delivery
+Resource: Rollback recovery record
+Purpose: Capture the known-good comparison, the deliberate practice-site mismatch, the corrected state, elapsed time, and reproducible evidence.
+
+Exercise type: Practice-site simulation
+Practice-site main address:
+Known-good deploy ID:
+Known-good deploy permalink:
+Expected public API origin (scheme, host, optional port):
+Known-good read-only booking check:
+Other successful practice-site deploy ID:
+Start time, UTC:
+
+Before correction
+Published deploy ID observed at main site:
+Read-only booking result observed:
+Request URL observed in browser Network panel:
+Observed request origin:
+Difference from known-good record:
+Before screenshot filename and what it shows:
+
+Correction
+Deploy ID chosen for correction:
+Reason this artifact is the intended one:
+Publish action taken:
+
+After correction
+Published deploy ID observed at main site:
+Booking-list result observed:
+Booking-detail result observed:
+Request URL observed in browser Network panel:
+Observed request origin:
+Matches known-good deploy ID? Yes / No
+Matches expected public API origin? Yes / No
+Read-only journey passes? Yes / No
+After screenshot filename and what it shows:
+Verified finish time, UTC:
+Elapsed time from start to verified finish:
+Remaining mismatch or follow-up, if any:
+
+Capture only real observations. Keep credentials, tokens, and private booking details out of the record and screenshots. Do not mark recovery verified until the deploy ID, request origin, and read-only journey all match the known-good record.
+
+Verified course plan date: 2026-11-03

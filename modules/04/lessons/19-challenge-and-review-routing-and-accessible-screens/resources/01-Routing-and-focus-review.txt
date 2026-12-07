@@ -1,0 +1,27 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 19: Challenge and review: Routing and accessible screens
+Resource: Routing and focus review
+Purpose: Retain reproducible addresses and before-and-after observations for the challenge.
+
+Replace BK-1042 with an ID present in your sample data. Use the local address printed by your development server if its port differs.
+
+Direct detail: http://localhost:5173/bookings/BK-1042
+Expected: matching detail heading; keyboard focus on that heading; Tab reaches a useful detail control.
+Observed address: __________  Heading: __________  Focus: __________
+
+Unknown ID: http://localhost:5173/bookings/BK-DOES-NOT-EXIST
+Expected: in-application not-found heading and a working list link.
+Observed address: __________  Heading: __________  Return destination: __________
+
+Filtered entry: http://localhost:5173/bookings?status=confirmed
+Activate a confirmed booking link using Tab and Enter.
+Observed detail address: __________  Heading: __________  Focus: __________
+Press browser Back.
+Observed list address: __________  Visible filter: __________  Focus: __________
+Press browser Forward.
+Observed detail address: __________  Heading: __________  Focus: __________
+
+First reproducible mismatch: __________
+Change made: __________
+Result after repeating the entire sequence: __________
+
+Verified course plan date: 2026-11-03

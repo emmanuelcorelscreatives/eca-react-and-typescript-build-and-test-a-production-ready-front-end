@@ -1,0 +1,26 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 24: Guided build: Forms and runtime validation
+Resource: stage-result.txt
+Purpose: Observation sheet for recording what the editor displays during the three demonstrated outcomes.
+
+Booking: BK-1042
+
+Client-invalid submission
+Entered change:
+Field and form messages observed:
+Did a saving state appear?
+Saved guest count and version afterward:
+
+Accepted submission
+Entered change:
+Saving state observed:
+Saved guest count and version afterward:
+Confirmation observed:
+
+Rejected submissions
+A-101 guest-count rejection: draft value, field message, saved guest count, saved version:
+B-204 conflict: draft room, field message, form message, saved room, saved version:
+
+Before leaving the stage, confirm that a rejected submission did not clear the draft or advance the saved record's version.
+
+
+Verified course plan date: 2026-11-03

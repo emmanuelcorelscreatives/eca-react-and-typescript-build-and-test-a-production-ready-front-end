@@ -1,0 +1,46 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 49: Challenge and review: Capstone release review
+Resource: Sample Reviewer Command Sequence
+Purpose: Show how an unclear testing instruction can be replaced by an exact, ordered command sequence when these scripts match the submitted package.
+
+SAMPLE COMMAND SEQUENCE
+
+Use the submitted package scripts as the authority. If the project uses different script names, place those exact documented names in the handover instead of silently substituting these examples.
+
+macOS or Linux sample working directory:
+cd ~/Downloads/booking-dashboard-submission
+
+Windows PowerShell sample working directory:
+cd "$HOME\Downloads\booking-dashboard-submission"
+
+Record repository identity:
+git rev-parse HEAD
+
+Record runtime versions:
+node --version
+npm --version
+
+Perform the documented clean installation:
+npm ci
+
+Run the sample type-check script:
+npm run typecheck
+
+Run the sample component-test script once:
+npm run test -- --run
+
+Run the sample browser journey:
+npm run test:e2e
+
+Open the generated Playwright HTML report:
+npx playwright show-report
+
+For every command, record:
+- The exact working directory
+- The exact command
+- The actual exit status
+- The actual observed result
+- The evidence filename or report location
+
+Do not write "all tests pass" into the command instructions. A pass or failure belongs in the review record for the specific run.
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,51 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 41: Release and rollback
+Resource: Local versioned-release rehearsal
+Purpose: Run the same local publish-and-restore sequence and retain a checkable artifact and configuration record for each version.
+
+Run from the root of a Vite dashboard project on macOS or Linux. This is a local simulation, not a live deployment. The example assumes npm run build succeeds, writes dist, serves at /, and uses the public VITE_API_BASE_URL setting. Substitute your approved public setting and accurately record what you used. Never put secrets in browser settings or these records. Start with an already accepted baseline; a successful build alone does not establish that it is known good.
+
+# First verify that release does not already exist; stop if this guard fails.
+# Do not reuse a directory containing earlier artifacts or records.
+test ! -e release && test ! -L release || { printf 'Choose a fresh rehearsal directory.\n' >&2; exit 1; }
+mkdir -p release/artifacts release/records
+VITE_API_BASE_URL=/api npm run build
+printf '{"version":"1.0.0"}\n' > dist/release.json
+cp -R dist release/artifacts/1.0.0
+printf 'version=1.0.0\nbuild_command=VITE_API_BASE_URL=/api npm run build\npublic_api_base=/api\nbuild_mode=production\nbase_path=/\n' > release/records/1.0.0.txt
+test -f release/artifacts/1.0.0/index.html && cat release/artifacts/1.0.0/release.json
+ln -s artifacts/1.0.0 release/current
+ls -l release/current
+
+In a separate terminal at the same project root, start the local server and leave it running:
+python3 -m http.server 4173 --bind 127.0.0.1 --directory release/current
+
+In the original terminal, check what the server selects:
+curl -fsS http://127.0.0.1:4173/release.json
+
+Open http://127.0.0.1:4173/ in a browser and check the page. API-backed behavior requires an API running separately. For this rehearsal, the next artifact uses the same application source; only its version marker changes.
+
+VITE_API_BASE_URL=/api npm run build
+printf '{"version":"1.0.1"}\n' > dist/release.json
+cp -R dist release/artifacts/1.0.1
+printf 'version=1.0.1\nbuild_command=VITE_API_BASE_URL=/api npm run build\npublic_api_base=/api\nbuild_mode=production\nbase_path=/\n' > release/records/1.0.1.txt
+test -f release/artifacts/1.0.1/index.html && cat release/artifacts/1.0.1/release.json
+ls -l release/current
+
+Publish the staged candidate:
+ln -s artifacts/1.0.1 release/current.next
+python3 -c 'import os; os.replace("release/current.next", "release/current")'
+ls -l release/current
+curl -fsS http://127.0.0.1:4173/release.json
+
+Reload the page and perform the checks relevant to your release. To rehearse restoring the preserved baseline:
+ln -s artifacts/1.0.0 release/current.next
+python3 -c 'import os; os.replace("release/current.next", "release/current")'
+ls -l release/current
+curl -fsS http://127.0.0.1:4173/release.json
+cat release/records/1.0.0.txt
+
+Reload the page again. The served release.json, the selected artifact, and its configuration record should agree. If they do not, investigate before declaring restoration complete. Retain both artifact directories and their records; do not rebuild 1.0.0 as a substitute for its saved output. On a real host, use its supported release and rollback mechanism and preserve any separately managed server configuration.
+
+Routing limitation: the plain Python static server above does not implement SPA history fallback for direct /bookings URLs. Use the local delivery companion’s scoped server when verifying deep routes. Checking release.json alone does not verify the UI, API or direct-route behavior. The supplied booking checkpoints do not consume VITE_API_BASE_URL; record that as not applicable rather than claiming the variable changed their requests.
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,81 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 3: Component composition
+Resource: Booking dashboard composition example
+Purpose: Complete reference files for the static component-composition demonstration.
+
+This composition example uses a separate display contract, not lesson 2’s BookingApi union or BookingRow. Create src/types.ts with the contract below before copying the component files. For an actual API response, validate and explicitly map the snake_case payload rather than treating these display rows as the original API data.
+
+src/types.ts
+export interface Booking {
+  id: string;
+  guestName: string;
+  arrivalDate: string;
+  status: 'pending' | 'confirmed' | 'cancelled';
+}
+
+src/sampleBookings.ts
+import type { Booking } from './types';
+
+export const sampleBookings: Booking[] = [
+  { id: 'B-101', guestName: 'Amina Patel', arrivalDate: '2026-11-12', status: 'confirmed' },
+  { id: 'B-102', guestName: 'Leo Morgan', arrivalDate: '2026-11-14', status: 'pending' },
+  { id: 'B-103', guestName: 'Nora Chen', arrivalDate: '2026-11-16', status: 'confirmed' },
+];
+
+src/components/BookingSummary.tsx
+import { sampleBookings } from '../sampleBookings';
+
+export default function BookingSummary() {
+  return (
+    <section aria-labelledby="summary-title">
+      <h2 id="summary-title">At a glance</h2>
+      <p>{sampleBookings.length} bookings in sample</p>
+    </section>
+  );
+}
+
+src/components/BookingList.tsx
+import { sampleBookings } from '../sampleBookings';
+
+export default function BookingList() {
+  return (
+    <section aria-labelledby="bookings-title">
+      <h2 id="bookings-title">Sample bookings</h2>
+      <ul>
+        {sampleBookings.map((booking) => (
+          <li key={booking.id}>
+            <strong>{booking.guestName}</strong>{' '}
+            <span>{booking.arrivalDate}</span>{' '}
+            <span>{booking.status}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+src/components/DashboardShell.tsx
+import BookingSummary from './BookingSummary';
+import BookingList from './BookingList';
+
+export default function DashboardShell() {
+  return (
+    <>
+      <header>
+        <h1>Bookings dashboard</h1>
+      </header>
+      <main>
+        <BookingSummary />
+        <BookingList />
+      </main>
+    </>
+  );
+}
+
+src/App.tsx
+import DashboardShell from './components/DashboardShell';
+
+export default function App() {
+  return <DashboardShell />;
+}
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,104 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 26: Data fetching
+Resource: Booking read and result states
+Purpose: Adapt a single booking read to the supplied API and keep its query identity and result branches together.
+
+Install in a project that does not already include TanStack Query:
+npm i @tanstack/react-query
+
+Adapt these example paths to the existing project structure. Use the supplied booking endpoint and existing authenticated request function where the project requires one. Map the response's documented field names rather than assuming the example names match your API.
+
+src/api/readBookings.ts
+export type BookingItem = {
+  id: string
+  guestName: string
+}
+
+export async function readBookings(requestUrl: string): Promise<BookingItem[]> {
+  const response = await fetch(requestUrl)
+  if (!response.ok) {
+    throw new Error(`Booking read failed: ${response.status}`)
+  }
+
+  const payload: unknown = await response.json()
+  if (!Array.isArray(payload)) {
+    throw new Error('Expected a booking list')
+  }
+
+  return payload.map((item: unknown) => {
+    if (
+      typeof item !== 'object' ||
+      item === null ||
+      !('id' in item) ||
+      !('guestName' in item) ||
+      (typeof item.id !== 'string' && typeof item.id !== 'number') ||
+      typeof item.guestName !== 'string'
+    ) {
+      throw new Error('Unexpected booking record')
+    }
+    return { id: String(item.id), guestName: item.guestName }
+  })
+}
+
+At the existing app entry, create one client outside the rendered component and put the provider around the existing app:
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+const queryClient = new QueryClient()
+
+<QueryClientProvider client={queryClient}>
+  <App />
+</QueryClientProvider>
+
+src/components/BookingList.tsx
+import { useQuery } from '@tanstack/react-query'
+import { readBookings } from '../api/readBookings'
+
+type BookingListProps = {
+  requestUrl: string
+  accountScope: string
+}
+
+export function BookingList({ requestUrl, accountScope }: BookingListProps) {
+  const query = useQuery({
+    queryKey: ['bookings', 'list', { requestUrl, accountScope }],
+    queryFn: () => readBookings(requestUrl),
+    retry: false,
+  })
+
+  if (query.isPending) return <p role="status">Loading bookings…</p>
+
+  if (query.isError) {
+    return (
+      <section role="alert">
+        <p>Bookings couldn’t load. Check the connection and try again.</p>
+        <button type="button" onClick={() => void query.refetch()}>
+          Try again
+        </button>
+      </section>
+    )
+  }
+
+  if (query.data.length === 0) {
+    return <p>No bookings found for this view.</p>
+  }
+
+  return (
+    <ul>
+      {query.data.map((booking) => (
+        <li key={booking.id}>{booking.guestName}</li>
+      ))}
+    </ul>
+  )
+}
+
+Pass the actual documented GET URL as requestUrl. Pass a stable identifier for the active account as accountScope; this value distinguishes stored results, while the existing request setup remains responsible for sending the session credentials. If the server response wraps the array, extract the documented array before the Array.isArray check. If a documented empty response has a different shape, handle that documented shape explicitly.
+
+Project record — fill in locally without secrets:
+API environment: ______
+Booking-list GET endpoint and supported request parameters: ______
+Development account label or non-secret account identifier: ______
+Existing session/request mechanism used by this read: ______
+Successful response shape and field mapping: ______
+Supported way to obtain a successful empty list: ______
+Request URL used for the browser inspection: ______
+Observed successful, empty, and blocked-request states: ______
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,44 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 27: Caching and invalidation
+Resource: Caching and invalidation code patch
+Purpose: Provides the complete query-key hierarchy and confirmed-mutation invalidation hook used in the lesson.
+
+File: src/features/bookings/bookingKeys.ts
+
+import type { BookingFilters } from './bookingTypes'
+
+export const bookingKeys = {
+  all: ['bookings'] as const,
+  lists: () => [...bookingKeys.all, 'list'] as const,
+  list: (filters: BookingFilters) =>
+    [...bookingKeys.lists(), filters] as const,
+  details: () => [...bookingKeys.all, 'detail'] as const,
+  detail: (bookingId: string) =>
+    [...bookingKeys.details(), bookingId] as const,
+}
+
+File: src/features/bookings/useUpdateBooking.ts
+
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { updateBooking } from './bookingsApi'
+import { bookingKeys } from './bookingKeys'
+
+export function useUpdateBooking() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updateBooking,
+    onSuccess: async (_updatedBooking, { bookingId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: bookingKeys.lists(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: bookingKeys.detail(bookingId),
+          exact: true,
+        }),
+      ])
+    },
+  })
+}
+
+Verified course plan date: 2026-11-03

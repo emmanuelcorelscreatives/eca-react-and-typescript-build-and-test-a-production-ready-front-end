@@ -1,0 +1,188 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 22: Submission state
+Resource: submission-state-demo.txt
+Purpose: Provides the complete typed booking editor and controlled rejection used in the lesson demonstration.
+
+src/features/bookings/BookingEditor.tsx
+
+import { useState, type FormEvent } from 'react';
+
+export type BookingDraft = {
+  guestName: string;
+  roomType: 'single' | 'double' | 'suite';
+  notes: string;
+};
+
+type ValidationErrors = Partial<Record<keyof BookingDraft, string>>;
+
+type SubmissionState =
+  | { status: 'idle' }
+  | { status: 'submitting' }
+  | { status: 'failed'; message: string };
+
+type BookingEditorProps = {
+  initialDraft: BookingDraft;
+  onSave: (draft: BookingDraft) => Promise<void>;
+};
+
+function validateBookingDraft(draft: BookingDraft): ValidationErrors {
+  const errors: ValidationErrors = {};
+
+  if (!draft.guestName.trim()) {
+    errors.guestName = 'Enter a guest name.';
+  }
+
+  if (!draft.notes.trim()) {
+    errors.notes = 'Enter booking notes.';
+  }
+
+  return errors;
+}
+
+export function BookingEditor({
+  initialDraft,
+  onSave,
+}: BookingEditorProps) {
+  const [draft, setDraft] = useState(initialDraft);
+  const [validationErrors, setValidationErrors] =
+    useState<ValidationErrors>({});
+  const [submission, setSubmission] = useState<SubmissionState>({
+    status: 'idle',
+  });
+
+  const isSubmitting = submission.status === 'submitting';
+
+  function updateDraft<K extends keyof BookingDraft>(
+    field: K,
+    value: BookingDraft[K],
+  ) {
+    setDraft((current) => ({ ...current, [field]: value }));
+    setSubmission((current) =>
+      current.status === 'failed' ? { status: 'idle' } : current,
+    );
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    const errors = validateBookingDraft(draft);
+
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      return;
+    }
+
+    setValidationErrors({});
+    setSubmission({ status: 'submitting' });
+
+    try {
+      await onSave({ ...draft });
+      setSubmission({ status: 'idle' });
+    } catch {
+      setSubmission({
+        status: 'failed',
+        message: "We couldn't save your changes. Your draft is still here. Try again.",
+      });
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <fieldset disabled={isSubmitting}>
+        <legend>Edit booking</legend>
+
+        <label htmlFor="guestName">Guest name</label>
+        <input
+          id="guestName"
+          name="guestName"
+          value={draft.guestName}
+          onChange={(event) => updateDraft('guestName', event.target.value)}
+          aria-invalid={Boolean(validationErrors.guestName)}
+          aria-describedby={
+            validationErrors.guestName ? 'guestName-error' : undefined
+          }
+        />
+        {validationErrors.guestName && (
+          <p id="guestName-error">{validationErrors.guestName}</p>
+        )}
+
+        <label htmlFor="roomType">Room type</label>
+        <select
+          id="roomType"
+          name="roomType"
+          value={draft.roomType}
+          onChange={(event) =>
+            updateDraft(
+              'roomType',
+              event.target.value as BookingDraft['roomType'],
+            )
+          }
+        >
+          <option value="single">Single</option>
+          <option value="double">Double</option>
+          <option value="suite">Suite</option>
+        </select>
+
+        <label htmlFor="notes">Notes</label>
+        <textarea
+          id="notes"
+          name="notes"
+          value={draft.notes}
+          onChange={(event) => updateDraft('notes', event.target.value)}
+          aria-invalid={Boolean(validationErrors.notes)}
+          aria-describedby={validationErrors.notes ? 'notes-error' : undefined}
+        />
+        {validationErrors.notes && (
+          <p id="notes-error">{validationErrors.notes}</p>
+        )}
+
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? 'Saving…'
+            : submission.status === 'failed'
+              ? 'Try again'
+              : 'Save booking'}
+        </button>
+      </fieldset>
+
+      {submission.status === 'failed' && (
+        <p role="alert">{submission.message}</p>
+      )}
+    </form>
+  );
+}
+
+
+src/App.tsx
+
+import {
+  BookingEditor,
+  type BookingDraft,
+} from './features/bookings/BookingEditor';
+
+const initialDraft = {
+  guestName: 'Maya Chen',
+  roomType: 'double',
+  notes: 'Late arrival after 9 PM',
+} satisfies BookingDraft;
+
+function wait(ms: number) {
+  return new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function saveBooking(_draft: BookingDraft): Promise<void> {
+  await wait(1800);
+  throw new Error('Controlled rejection');
+}
+
+export default function App() {
+  return (
+    <BookingEditor initialDraft={initialDraft} onSave={saveBooking} />
+  );
+}
+
+
+Verified course plan date: 2026-11-03

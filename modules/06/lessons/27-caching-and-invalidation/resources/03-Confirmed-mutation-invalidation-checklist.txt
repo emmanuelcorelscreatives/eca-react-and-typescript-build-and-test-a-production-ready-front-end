@@ -1,0 +1,20 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 27: Caching and invalidation
+Resource: Confirmed-mutation invalidation checklist
+Purpose: Helps identify and verify the cached results that must refresh after a successful mutation.
+
+[ ] Confirm that the mutation function rejects unsuccessful responses.
+[ ] Identify every list whose rows, membership, count, or ordering depends on the changed data.
+[ ] Identify each exact detail record affected by the change.
+[ ] Use a shared list-key prefix when all filtered list variants are affected.
+[ ] Use the booking ID to target the affected detail query.
+[ ] Run invalidation from onSuccess when only confirmed changes should refresh data.
+[ ] Await concurrent invalidations with Promise.all when pending state should include active refetches.
+[ ] Verify the update request in the browser Network panel.
+[ ] Verify the expected active list and detail requests.
+[ ] Verify that unrelated detail queries are not requested.
+[ ] Verify the changed booking leaves filters it no longer matches.
+[ ] Verify the changed booking appears in filters it now matches.
+[ ] Verify the detail view displays the server-confirmed value.
+[ ] Verify the result without reloading the page.
+
+Verified course plan date: 2026-11-03

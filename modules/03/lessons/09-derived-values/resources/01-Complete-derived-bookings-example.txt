@@ -1,0 +1,77 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 9: Derived values
+Resource: Complete derived-bookings example
+Purpose: A self-contained src/App.tsx example to compare with an existing React and TypeScript dashboard.
+
+import { useState } from 'react';
+
+type BookingStatus = 'confirmed' | 'pending' | 'cancelled';
+type StatusFilter = 'all' | BookingStatus;
+
+type Booking = {
+  id: string;
+  guest: string;
+  status: BookingStatus;
+};
+
+const initialBookings: Booking[] = [
+  { id: 'B-101', guest: 'Amina', status: 'confirmed' },
+  { id: 'B-102', guest: 'Ben', status: 'pending' },
+  { id: 'B-103', guest: 'Carmen', status: 'confirmed' },
+];
+
+const fourSampleBookings: Booking[] = [
+  ...initialBookings,
+  { id: 'B-104', guest: 'Luis', status: 'pending' },
+];
+
+const filterOptions: { label: string; value: StatusFilter }[] = [
+  { label: 'All', value: 'all' },
+  { label: 'Pending', value: 'pending' },
+  { label: 'Confirmed', value: 'confirmed' },
+  { label: 'Cancelled', value: 'cancelled' },
+];
+
+export default function App() {
+  const [bookings, setBookings] = useState<Booking[]>(initialBookings);
+  const [filter, setFilter] = useState<StatusFilter>('all');
+
+  const visibleBookings =
+    filter === 'all'
+      ? bookings
+      : bookings.filter((booking) => booking.status === filter);
+
+  return (
+    <main>
+      <h1>Bookings</h1>
+      <div role="group" aria-label="Filter bookings by status">
+        {filterOptions.map(({ label, value }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <p>Showing {visibleBookings.length} of {bookings.length} bookings</p>
+      <ul>
+        {visibleBookings.map((booking) => (
+          <li key={booking.id}>
+            {booking.guest} — {booking.status}
+          </li>
+        ))}
+      </ul>
+      {visibleBookings.length === 0 && <p>No bookings match this filter.</p>}
+
+      <button type="button" onClick={() => setBookings(fourSampleBookings)}>
+        Use four sample bookings
+      </button>
+    </main>
+  );
+}
+
+
+Verified course plan date: 2026-11-03

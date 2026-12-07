@@ -1,0 +1,21 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 47: Release decision
+Resource: Practice case files
+Purpose: Illustrative inputs for following the editor demonstration; none of these entries reports a result from the student's dashboard.
+
+Create these two practice files in one project folder if you want to follow the demonstration exactly.
+
+acceptance-matrix.md
+# Practice case — illustrative entries
+Booking edit journey | Complete | Recorded journey
+Unauthorized edit | Unresolved | Server response not captured
+Stored booking values | Unresolved | Observation not recorded
+
+operational-notes.md
+# Practice operational notes
+Dependencies: booking API and identity service
+Browser coverage: one recorded browser journey
+Failed booking request: inspect the request and the server response
+
+Additional practice input: the illustrative assessment rubric entry is 76/100. It is supplied for decision-making practice, not calculated from these entries. Replace every practice input with your project's recorded evidence before making a real release decision.
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,16 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 38: Performance profiling
+Resource: performance-baseline-commands
+Purpose: Build and serve a fixed local production preview for repeatable profiling.
+
+Run from the project root:
+
+git rev-parse --short HEAD
+npm run build
+npm run preview -- --port 4173 --strictPort
+
+Open:
+http://localhost:4173/bookings
+
+Record the commit identifier and preview port in the worksheet. Keep the preview process running throughout every baseline capture. If port 4173 is occupied, choose another unused port and record the replacement; do not stop an unrelated process.
+
+Verified course plan date: 2026-11-03

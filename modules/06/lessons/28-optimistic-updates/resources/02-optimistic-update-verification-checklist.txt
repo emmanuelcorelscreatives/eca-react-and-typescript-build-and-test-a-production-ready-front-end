@@ -1,0 +1,20 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 28: Optimistic updates
+Resource: optimistic-update-verification-checklist
+Purpose: Helps verify the speculative, successful, failed, and conflicting mutation states without leaving misleading booking data on screen.
+
+[ ] The selected booking status changes immediately when the mutation begins.
+[ ] The interface displays "Saving…" while the mutation and reconciliation are pending.
+[ ] Active refetches for the affected query key are cancelled before the optimistic write.
+[ ] The previous cached booking list is captured before the optimistic write.
+[ ] The cache update uses map and object spread rather than modifying a cached booking in place.
+[ ] The value returned from onMutate contains the previous cached data.
+[ ] onError restores the previous cached data.
+[ ] A failed request visibly returns the booking to its previous status.
+[ ] An unconfirmed request restores provisional UI data but does not claim that the server write was reversed; verify server state before retrying.
+[ ] A 409 Conflict response uses the same rollback and displays "This booking changed on the server. Your update was not saved."
+[ ] onSettled returns the booking-query invalidation promise.
+[ ] "Booking saved." appears only after the successful request and reconciliation finish.
+[ ] A pending optimistic value is never presented as a confirmed save.
+
+
+Verified course plan date: 2026-11-03

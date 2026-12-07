@@ -1,0 +1,23 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 37: Challenge and review: Automated quality
+Resource: Regression review record
+Purpose: Capture the seed, genuine failure, repair, and completed reruns without inventing results.
+
+Behavior under review:
+Production file and unchanged test file:
+Baseline focused command, completed result, and test count:
+Exact original production line:
+Exact seeded production line and the one change made:
+Seeded focused command:
+Name of failing test and first failed assertion:
+Actual received behavior or value shown by the runner:
+Other boundary-test results, if run:
+Exact repaired production line:
+Repaired focused command, completed result, and test count:
+Full Vitest command, completed result, and test count:
+Browser command and completed result, if included in this stage suite:
+Any incomplete run or unrelated failure and how it was investigated:
+Conclusion limited to the assertions and journeys that actually ran:
+
+For independent practice, allow approximately 70 additional minutes. Keep the test unchanged across the seed and repair. If the seeded run stays green, check that the test executes the changed production path and asserts the resulting behavior before drawing a conclusion.
+
+Verified course plan date: 2026-11-03

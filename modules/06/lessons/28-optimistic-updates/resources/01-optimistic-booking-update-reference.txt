@@ -1,0 +1,97 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 28: Optimistic updates
+Resource: optimistic-booking-update-reference
+Purpose: Provides a copyable typed mutation and component fragment for a reversible booking-status update.
+
+File: src/features/bookings/useUpdateBookingStatus.ts
+
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { updateBookingStatus } from '../../api/bookings'
+import type { ApiError } from '../../api/ApiError'
+import type { Booking, BookingStatus } from './bookingTypes'
+import { bookingsQueryKey } from './bookingQueries'
+
+type UpdateBookingStatusVariables = {
+  id: string
+  status: BookingStatus
+}
+
+type RollbackContext = {
+  previousBookings: Booking[] | undefined
+}
+
+export function useUpdateBookingStatus() {
+  const queryClient = useQueryClient()
+
+  return useMutation<
+    Booking,
+    ApiError,
+    UpdateBookingStatusVariables,
+    RollbackContext
+  >({
+    mutationFn: updateBookingStatus,
+    onMutate: async (variables) => {
+      await queryClient.cancelQueries({ queryKey: bookingsQueryKey })
+
+      const previousBookings =
+        queryClient.getQueryData<Booking[]>(bookingsQueryKey)
+
+      queryClient.setQueryData<Booking[]>(bookingsQueryKey, (current) =>
+        current?.map((booking) =>
+          booking.id === variables.id
+            ? { ...booking, status: variables.status }
+            : booking,
+        ),
+      )
+
+      return { previousBookings }
+    },
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData<Booking[]>(
+        bookingsQueryKey,
+        context?.previousBookings,
+      )
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: bookingsQueryKey }),
+  })
+}
+
+Component fragment:
+
+const updateStatus = useUpdateBookingStatus()
+
+const savingBookingId = updateStatus.isPending
+  ? updateStatus.variables?.id
+  : undefined
+
+const isSaving = savingBookingId === booking.id
+
+<button
+  type="button"
+  disabled={updateStatus.isPending}
+  onClick={() =>
+    updateStatus.mutate({
+      id: booking.id,
+      status: 'confirmed',
+    })
+  }
+>
+  {isSaving ? 'Saving…' : 'Confirm booking'}
+</button>
+
+{updateStatus.isSuccess && (
+  <p role="status">Booking saved.</p>
+)}
+
+{updateStatus.isError && (
+  <p role="alert">
+    {updateStatus.error.status === 409
+      ? 'This booking changed on the server. Your update was not saved.'
+      : 'The save could not be confirmed. The provisional display was restored; check the latest server record before retrying.'}
+  </p>
+)}
+
+
+Boundary: restoring the UI snapshot does not undo a committed server write. A dropped network response is ambiguous; reconciliation is required before retry. This single-list snapshot pattern assumes one mutation at a time in the relevant scope and does not safely roll back concurrent optimistic edits from independent hook instances. The runnable companion demonstrates a serialized editor and captured-version conflicts.
+
+Verified course plan date: 2026-11-03

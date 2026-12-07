@@ -1,0 +1,114 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 45: Accessibility and resilience
+Resource: accessibility-resilience-review.txt
+Purpose: Record observable evidence from the keyboard journey, controlled offline failure, and recovery verification.
+
+ACCESSIBILITY AND RESILIENCE REVIEW
+
+REVIEW CONTEXT
+Date:
+Reviewer:
+Browser and version:
+Operating system:
+Environment or deployment:
+Build or release identifier:
+Starting route:
+Test record:
+Network-failure method:
+
+CRITICAL JOURNEY
+1. Open the booking list.
+2. Move through the page using Tab and Shift+Tab.
+3. Operate the search and status filters by keyboard.
+4. Open a booking from the filtered results.
+5. Open the booking editor.
+6. Move through every editor control by keyboard.
+7. Enter a harmless test value in Guest notes.
+8. Use Chrome DevTools Network throttling to select Offline.
+9. Attempt to save by keyboard.
+10. Verify visible failure feedback and retained draft values.
+11. Restore No throttling.
+12. Retry the save by keyboard.
+13. Reload or reopen the record while online.
+14. Verify that the saved value persisted.
+
+FINDINGS
+
+Checkpoint: Keyboard navigation
+Expected: The critical journey can be completed without a pointer.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: Visible focus
+Expected: Every focused control has a visible indicator and is not obscured.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: Navigation order
+Expected: Focus follows a predictable order through navigation, filters, results, details, and editor controls.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: No keyboard trap
+Expected: Tab and Shift+Tab can move away from every interactive control.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: Offline feedback
+Expected: A failed save produces understandable user-facing feedback and does not claim success.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: Draft retention
+Expected: Editable values remain present after the failed request.
+Draft before failure:
+Draft after failure:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: Retry access
+Expected: The save or retry action remains reachable and usable after failure.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: Recovered save
+Expected: Restoring the connection allows the same draft to be submitted successfully.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+Checkpoint: Persisted recovery
+Expected: Reloading or reopening the record returns the confirmed saved value.
+Observed:
+Result: Pass / Partial / Fail
+Evidence or limit:
+
+RESULT GUIDE
+Pass: The expected observable behavior occurred without a meaningful obstacle.
+Partial: The journey remained possible, but an obstacle could cause confusion, delay, or extra effort.
+Fail: The journey was blocked, focus was trapped or lost, success was falsely reported, or recoverable work was lost.
+
+REMAINING LIMITS
+Browsers not reviewed:
+Operating systems not reviewed:
+Routes or interactions not reviewed:
+Network conditions not reviewed:
+Server responses not reviewed:
+Assistive technologies not reviewed:
+Mobile or responsive states not reviewed:
+Other remaining risks:
+
+OVERALL RESULT
+Critical journey result:
+Failure-recovery result:
+Evidence location:
+Follow-up owner:
+Follow-up action:
+
+
+Verified course plan date: 2026-11-03

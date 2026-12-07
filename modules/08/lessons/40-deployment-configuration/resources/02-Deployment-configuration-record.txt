@@ -1,0 +1,25 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 40: Deployment configuration
+Resource: Deployment configuration record
+Purpose: Record the public build input, its owner, and an access check without storing credentials.
+
+Setting: VITE_API_BASE_URL
+Classification: Public; embedded in browser-delivered build output.
+Meaning: Public origin of the booking API.
+Preview approved address: [enter approved public address]
+Preview address confirmed by: [name or team]
+Production approved address: [enter approved public address]
+Production address confirmed by: [name or team]
+Supply point: Build environment, before npm run build.
+Local documentation: .env.example
+Local-only file: .env.local; confirm ignore rule and that Git does not already track it.
+Local checks: git check-ignore -v .env.local; git ls-files -- .env.local; npm run build; grep -rlF 'https://api.example.test' dist
+Deployment account and selected team: [record]
+Intended project visible: [yes/no]
+Assigned team role and, if applicable, project access: [record]
+Can manage the required environment setting: [yes/no/needs confirmation]
+Can prepare a production deployment: [yes/no/needs confirmation]
+Access request and owner, if needed: [record]
+Confidential service credentials: Server-side only; do not put values in this record, client code, build artifacts, screenshots, or shared command output.
+Change rule: A new Vite build is required for a changed build-time value.
+
+Verified course plan date: 2026-11-03

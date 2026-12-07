@@ -1,0 +1,120 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 14: Route design
+Resource: Route design example
+Purpose: Complete src/App.tsx example for reproducing the list, detail, edit, and missing-page destinations.
+
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useParams,
+} from "react-router";
+
+type Booking = { id: string; guest: string };
+
+const bookings: Booking[] = [
+  { id: "bk-1042", guest: "Avery Chen" },
+  { id: "bk-2087", guest: "Jordan Lee" },
+];
+
+function findBooking(bookingId: string | undefined) {
+  return bookings.find((booking) => booking.id === bookingId);
+}
+
+function DashboardShell() {
+  return (
+    <>
+      <header>
+        <h1>Bookings dashboard</h1>
+        <nav><Link to="/bookings">Bookings</Link></nav>
+      </header>
+      <main><Outlet /></main>
+    </>
+  );
+}
+
+function BookingList() {
+  return (
+    <section>
+      <h2>Bookings</h2>
+      <ul>
+        {bookings.map((booking) => (
+          <li key={booking.id}>
+            <Link to={`/bookings/${booking.id}`}>
+              {booking.id} — {booking.guest}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function MissingBooking() {
+  return (
+    <section>
+      <h2>Booking not found</h2>
+      <p>That booking isn't in this sample.</p>
+      <Link to="/bookings">View bookings</Link>
+    </section>
+  );
+}
+
+function BookingDetail() {
+  const { bookingId } = useParams<"bookingId">();
+  const booking = findBooking(bookingId);
+  if (!booking) return <MissingBooking />;
+
+  return (
+    <section>
+      <h2>Booking {booking.id}</h2>
+      <p>Guest: {booking.guest}</p>
+      <Link to="edit">Edit booking</Link>
+    </section>
+  );
+}
+
+function BookingEdit() {
+  const { bookingId } = useParams<"bookingId">();
+  const booking = findBooking(bookingId);
+  if (!booking) return <MissingBooking />;
+
+  return (
+    <section>
+      <h2>Edit booking {booking.id}</h2>
+      <p>Guest: {booking.guest}</p>
+    </section>
+  );
+}
+
+function NotFound() {
+  return (
+    <section>
+      <h2>Page not found</h2>
+      <Link to="/bookings">View bookings</Link>
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<DashboardShell />}>
+          <Route index element={<Navigate to="/bookings" replace />} />
+          <Route path="bookings">
+            <Route index element={<BookingList />} />
+            <Route path=":bookingId" element={<BookingDetail />} />
+            <Route path=":bookingId/edit" element={<BookingEdit />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+
+Verified course plan date: 2026-11-03

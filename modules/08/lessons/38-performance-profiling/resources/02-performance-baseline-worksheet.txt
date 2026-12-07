@@ -1,0 +1,144 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 38: Performance profiling
+Resource: performance-baseline-worksheet
+Purpose: Record reproducible test conditions, three profiling runs, and one evidence-based cost to investigate.
+
+PERFORMANCE BASELINE
+
+BUILD
+Commit:
+Build command: npm run build
+Preview command: npm run preview -- --port 4173 --strictPort
+Preview address: http://localhost:4173/bookings
+
+ENVIRONMENT
+Date and time:
+Operating system:
+Chrome version:
+Viewport: 1280 x 720
+Network: Fast 4G
+CPU: 4x slowdown
+Network cache: disabled
+Data state or fixture identifier:
+Signed in before recording: yes / no
+
+REPRESENTATIVE JOURNEY
+Start: booking list settled
+1. Apply the same status filter:
+2. Wait for the filtered list to settle
+3. Open the first visible booking
+4. Wait for the detail screen to settle
+5. Use browser Back
+End: filtered booking list settled
+
+INITIAL-LOAD RUNS
+Run 1
+LCP:
+Request count:
+Transferred size:
+Resource size:
+Largest transferred resource name:
+Largest resource type:
+Largest resource transferred size:
+Largest resource time:
+Slowest booking-data request:
+Slowest request time:
+Trace filename:
+
+Run 2
+LCP:
+Request count:
+Transferred size:
+Resource size:
+Largest transferred resource name:
+Largest resource transferred size:
+Slowest booking-data request:
+Slowest request time:
+Trace filename:
+
+Run 3
+LCP:
+Request count:
+Transferred size:
+Resource size:
+Largest transferred resource name:
+Largest resource transferred size:
+Slowest booking-data request:
+Slowest request time:
+Trace filename:
+
+Median LCP:
+Stable request count:
+Stable transferred size:
+Unexpected request differences:
+
+RUNTIME INTERACTION RUNS
+Selected interaction:
+
+Run 1
+Selected range duration:
+Scripting:
+Rendering:
+Painting:
+Widest relevant main-thread task:
+Task duration:
+Long task observed: yes / no
+Overlapping network request:
+Visible state affected:
+Trace filename:
+
+Run 2
+Selected range duration:
+Scripting:
+Rendering:
+Painting:
+Widest relevant main-thread task:
+Task duration:
+Long task observed: yes / no
+Overlapping network request:
+Visible state affected:
+Trace filename:
+
+Run 3
+Selected range duration:
+Scripting:
+Rendering:
+Painting:
+Widest relevant main-thread task:
+Task duration:
+Long task observed: yes / no
+Overlapping network request:
+Visible state affected:
+Trace filename:
+
+Median selected-range duration:
+Repeatable network cost:
+Repeatable main-thread or rendering-related cost:
+
+EVIDENCE STATEMENT
+During ____________________, under Fast 4G, 4x CPU slowdown, disabled network cache, and a 1280-by-720 viewport, ____________________ took ____________________ and aligned with ____________________.
+
+SPECIFIC COST TO INVESTIGATE
+Cost:
+Journey step:
+Evidence location in trace:
+Conditions under which it appears:
+Why it is more relevant than the other recorded costs:
+
+INVESTIGATION QUESTION
+
+
+BASELINE CHECKLIST
+[ ] Production preview build recorded
+[ ] Commit recorded
+[ ] Browser version recorded
+[ ] Journey unchanged across runs
+[ ] Viewport unchanged across runs
+[ ] Throttling unchanged across runs
+[ ] Cache setting unchanged across runs
+[ ] Data state unchanged across runs
+[ ] Three raw runs retained
+[ ] Median recorded
+[ ] Specific cost connected to a visible state
+[ ] Unexpected requests or outliers annotated
+
+Verified course plan date: 2026-11-03

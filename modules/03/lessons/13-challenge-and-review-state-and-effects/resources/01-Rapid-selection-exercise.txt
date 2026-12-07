@@ -1,0 +1,202 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 13: Challenge and review: State and effects
+Resource: Rapid selection exercise
+Purpose: Provide a repeatable starter failure and a complete corrected component for the demonstrated transition.
+
+Put one version at a time in src/RapidSelection.tsx. To display it in a React app with src/App.tsx, preserve your existing App content, then temporarily use:
+
+import RapidSelection from './RapidSelection';
+
+export default function App() {
+  return <RapidSelection />;
+}
+
+STARTER — src/RapidSelection.tsx
+
+import { useState } from 'react';
+
+type Filter = 'all' | 'pending' | 'confirmed';
+type Step = 'choose' | 'review';
+
+const bookings = [
+  { id: 'BK-101', status: 'pending' as const },
+  { id: 'BK-202', status: 'confirmed' as const },
+];
+
+function shown(filter: Filter) {
+  return bookings.filter(
+    booking => filter === 'all' || booking.status === filter,
+  );
+}
+
+export default function RapidSelection() {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>('choose');
+  const visibleBookings = shown(filter);
+
+  function changeFilter(next: Filter) {
+    setFilter(next);
+    if (selectedId && !visibleBookings.some(booking => booking.id === selectedId)) {
+      setSelectedId(null);
+      setStep('choose');
+    }
+  }
+
+  return (
+    <section>
+      <h1>Selection check</h1>
+      <label htmlFor="booking-filter">Status</label>
+      <select
+        id="booking-filter"
+        value={filter}
+        onChange={event => changeFilter(event.target.value as Filter)}
+      >
+        <option value="all">All</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+      </select>
+      <ul>
+        {visibleBookings.map(booking => (
+          <li key={booking.id}>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedId(booking.id);
+                setStep('choose');
+              }}
+            >
+              Select {booking.id}
+            </button>{' '}
+            {booking.status}
+          </li>
+        ))}
+      </ul>
+      <p>Selected: {selectedId ?? 'none'}</p>
+      <p>Step: {step}</p>
+      {step === 'choose' ? (
+        <button
+          type="button"
+          disabled={!selectedId}
+          onClick={() => setStep('review')}
+        >
+          Continue
+        </button>
+      ) : (
+        <button type="button" onClick={() => setStep('choose')}>
+          Back
+        </button>
+      )}
+    </section>
+  );
+}
+
+CORRECTED — replace the starter contents of src/RapidSelection.tsx
+
+import { useState } from 'react';
+
+type Filter = 'all' | 'pending' | 'confirmed';
+type Step = 'choose' | 'review';
+type Flow = {
+  filter: Filter;
+  selectedId: string | null;
+  step: Step;
+};
+
+const bookings = [
+  { id: 'BK-101', status: 'pending' as const },
+  { id: 'BK-202', status: 'confirmed' as const },
+];
+
+function shown(filter: Filter) {
+  return bookings.filter(
+    booking => filter === 'all' || booking.status === filter,
+  );
+}
+
+export default function RapidSelection() {
+  const [flow, setFlow] = useState<Flow>({
+    filter: 'all',
+    selectedId: null,
+    step: 'choose',
+  });
+  const visibleBookings = shown(flow.filter);
+
+  function changeFilter(next: Filter) {
+    setFlow(previous => {
+      const remainsVisible = previous.selectedId !== null &&
+        shown(next).some(booking => booking.id === previous.selectedId);
+      return {
+        ...previous,
+        filter: next,
+        selectedId: remainsVisible ? previous.selectedId : null,
+        step: remainsVisible ? previous.step : 'choose',
+      };
+    });
+  }
+
+  function selectBooking(id: string) {
+    setFlow(previous => ({
+      ...previous,
+      selectedId: id,
+      step: 'choose',
+    }));
+  }
+
+  function continueSelection() {
+    setFlow(previous => {
+      if (!previous.selectedId ||
+          !shown(previous.filter).some(booking => booking.id === previous.selectedId)) {
+        return previous;
+      }
+      return { ...previous, step: 'review' };
+    });
+  }
+
+  return (
+    <section>
+      <h1>Selection check</h1>
+      <label htmlFor="booking-filter">Status</label>
+      <select
+        id="booking-filter"
+        value={flow.filter}
+        onChange={event => changeFilter(event.target.value as Filter)}
+      >
+        <option value="all">All</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+      </select>
+      <ul>
+        {visibleBookings.map(booking => (
+          <li key={booking.id}>
+            <button type="button" onClick={() => selectBooking(booking.id)}>
+              Select {booking.id}
+            </button>{' '}
+            {booking.status}
+          </li>
+        ))}
+      </ul>
+      <p>Selected: {flow.selectedId ?? 'none'}</p>
+      <p>Step: {flow.step}</p>
+      {flow.step === 'choose' ? (
+        <button
+          type="button"
+          disabled={!flow.selectedId}
+          onClick={continueSelection}
+        >
+          Continue
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setFlow(previous => ({ ...previous, step: 'choose' }))}
+        >
+          Back
+        </button>
+      )}
+    </section>
+  );
+}
+
+Practice record: Write the initial filter, selected booking, and step; the exact sequence of control changes; the visible booking IDs, selection, and step before the repair; and those same observations after the repair. Check both a filter that excludes the selected booking and one that retains it.
+
+Verified course plan date: 2026-11-03

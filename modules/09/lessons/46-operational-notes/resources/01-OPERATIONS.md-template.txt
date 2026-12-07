@@ -1,0 +1,247 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 46: Operational notes
+Resource: OPERATIONS.md template
+Purpose: A repository-ready template for documenting setup, access, API dependencies, browser evidence, diagnostics, ownership, and routine maintenance.
+
+# Dashboard operational notes
+
+Last reviewed: YYYY-MM-DD
+Maintainer: [team or role]
+Support channel: [approved channel]
+Repository: [repository location]
+
+## Setup
+
+### Tool requirements
+
+- Node.js requirement: [copy from package.json, .nvmrc, or .node-version]
+- Package manager: [name and required version if pinned]
+- Lock file: [package-lock.json or the repository's actual lock file]
+
+Check the installed tools:
+
+```sh
+node --version
+npm --version
+```
+
+Install dependencies from the committed lock file:
+
+```sh
+npm ci
+```
+
+If the repository uses a different package manager, replace this command with the exact locked-install command used by the project.
+
+### Routine commands
+
+Confirm these names against package.json before publishing this file.
+
+| Purpose | Command | Success signal |
+| --- | --- | --- |
+| Start development server | `npm run dev` | Terminal reports a local address and the dashboard loads |
+| Type check | `npm run typecheck` | Command exits without a type error |
+| Production build | `npm run build` | Command exits successfully and creates the documented build output |
+| Component or unit tests | `npm test` | Intended test suite reports a pass |
+| Browser tests | `npx playwright test` | Configured browser projects complete and reports are created |
+
+## Required access
+
+- [ ] Repository read access — request from: [owner or process]
+- [ ] Private package registry access, if required — request from: [owner or process]
+- [ ] Non-production identity account — request from: [owner or process]
+- [ ] Booking API role required by the tested journey — request from: [owner or process]
+- [ ] Deployment dashboard read access, if needed for diagnosis — request from: [owner or process]
+- [ ] API and identity log access, if needed for diagnosis — request from: [owner or process]
+
+Do not record passwords, tokens, recovery codes, session cookies, or personal accounts in this file.
+
+## Configuration
+
+Create the local file from the safe example:
+
+macOS or Linux:
+
+```sh
+cp .env.example .env.local
+```
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Public client settings used by this example:
+
+| Name | Purpose | Source | Confidential? |
+| --- | --- | --- | --- |
+| `VITE_API_BASE_URL` | Selects the booking API base address | [configuration owner or deployment settings] | No; it is exposed to client code |
+
+Rules:
+
+- Keep required names and safe examples in `.env.example`.
+- Keep machine-specific values in `.env.local` and ignore that file in Git.
+- Never place a password, private key, client secret, or permanent access token in a `VITE_` variable.
+- Store confidential values in the API, identity service, or approved deployment secret store.
+- Restart the Vite development server after changing an environment file.
+
+List configured public names without printing their values:
+
+macOS or Linux:
+
+```sh
+grep '^VITE_' .env.local | cut -d= -f1
+```
+
+PowerShell:
+
+```powershell
+Get-Content .env.local | Where-Object { $_ -match '^VITE_' } | ForEach-Object { ($_ -split '=',2)[0] }
+```
+
+## API dependencies
+
+| Dependency | Purpose | Configuration or location | Environment | Required access | Owner | Diagnostic location |
+| --- | --- | --- | --- | --- | --- | --- |
+| Booking API | Reads and updates booking data | `VITE_API_BASE_URL` | [local, test, staging, or production] | [anonymous, authenticated, or named role] | [team or role] | [approved logs, dashboard, or support channel] |
+| Identity service | Signs users in and supplies the application identity flow | [public issuer or configuration name] | [test or production] | [test-account process and required role] | [team or role] | [approved logs, dashboard, or support channel] |
+
+For each important operation, record only confirmed details:
+
+| User action | Request method and route | Expected successful status | Visible failure behavior | Owner |
+| --- | --- | --- | --- | --- |
+| Load booking list | [confirm in code or Network panel] | [record confirmed status] | [loading, empty, denied, or failed state] | [team or role] |
+| Save booking edit | [confirm in code or Network panel] | [record confirmed status] | [validation, conflict, denied, or failed state] | [team or role] |
+
+## Browser support and evidence
+
+### Intended support
+
+List only the browser and operating-system combinations the project commits to support.
+
+| Browser | Operating-system scope | Minimum or current-version policy | Policy owner |
+| --- | --- | --- | --- |
+| [browser] | [scope] | [policy] | [team or role] |
+
+### Checks actually completed
+
+Add a row only after the check finishes. A configured Playwright `chromium` project is not automatically a manual check of branded Google Chrome or Microsoft Edge.
+
+| Browser or project | Version | Operating system | Date | Checker | Journey | Result | Command or artifact |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |  |  |
+
+Automated check example, when the project exists in `playwright.config.ts`:
+
+```sh
+npx playwright test --project=chromium
+```
+
+Record a pass or failure exactly as reported. Keep the associated report, trace, screenshot, or video at the documented artifact location.
+
+For a manual check, record the exact version from the browser's About screen and describe the journey that was checked.
+
+## Diagnostics
+
+### Classify the failure
+
+- [ ] Dependency installation
+- [ ] Development startup
+- [ ] Type checking
+- [ ] Production build
+- [ ] Component or unit test
+- [ ] Browser test
+- [ ] Browser runtime or API request
+
+### Installation or command failure
+
+Record:
+
+- Exact command
+- Operating system
+- `node --version`
+- `npm --version`
+- First relevant error
+- Failed test name, when applicable
+- Safe artifact location
+
+### Browser or API failure
+
+1. Reproduce the failure once using the exact route and action.
+2. Open browser developer tools.
+3. Open `Network`.
+4. Select `Fetch/XHR`.
+5. Enable `Preserve log` if navigation clears the request.
+6. Select the failed request.
+7. Record the method, route, status, timing, and request or correlation identifier.
+8. Compare the request origin with the environment documented above.
+9. Check `Console` for the first related application error.
+10. Remove credentials and personal data before sharing evidence.
+
+Status guide:
+
+- `401`: Check whether the identity session and expected authentication mechanism are present.
+- `403`: Check the account role and server authorization.
+- `409`: Check whether the server record changed after the editor loaded it.
+- `500` through `599`: Record the request identifier and involve the documented service owner.
+
+Do not copy authorization headers, cookies, access tokens, personal booking data, or sensitive query strings into documentation or issue reports.
+
+### Diagnostic report
+
+Timestamp and time zone:
+Environment:
+Operating system:
+Browser and version:
+Application version or commit:
+Account role, without account credentials:
+
+Reproduction steps:
+1.
+2.
+3.
+
+Expected behavior:
+Observed behavior:
+First relevant error:
+Request method and route:
+Response status:
+Request or correlation identifier:
+Safe artifact locations:
+
+## Ownership
+
+| Area | Owner | Approved support channel |
+| --- | --- | --- |
+| Front end | [team or role] | [channel or process] |
+| Booking API | [team or role] | [channel or process] |
+| Identity integration | [team or role] | [channel or process] |
+| Hosting | [team or role] | [channel or process] |
+| Diagnostic logs | [team or role] | [channel or process] |
+| Operational notes | [team or role] | [channel or process] |
+
+## Maintenance
+
+Review this file when any of the following changes:
+
+- Node.js or package-manager requirement
+- Lock file or installation process
+- Development, type-check, build, or test commands
+- Public configuration names
+- API location or required account role
+- Identity flow or test-account process
+- Supported-browser policy
+- Browser-test projects
+- Deployment or diagnostic-log location
+- Service owner or support channel
+
+Before committing:
+
+```sh
+git status --short
+git diff -- OPERATIONS.md .env.example .gitignore
+```
+
+Confirm that `.env.local` is not staged, all project-specific placeholders have been replaced, commands match `package.json`, and no confidential value appears in a shared file.
+
+Verified course plan date: 2026-11-03

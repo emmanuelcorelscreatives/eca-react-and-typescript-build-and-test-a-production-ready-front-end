@@ -1,0 +1,12 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 16: Accessibility
+Resource: Route keyboard check
+Purpose: A short, reusable check for the list-to-detail interaction.
+
+□ The first in-page Tab stop exposes “Skip to main content”; activating it moves focus past repeated navigation. ([w3.org](https://www.w3.org/WAI/WCAG21/Techniques/general/G1?utm_source=openai))
+□ Each booking uses a link whose text identifies its destination; a React Router Link retains ordinary link keyboard behavior. ([reactrouter.com](https://reactrouter.com/start/declarative/navigating?utm_source=openai))
+□ After a route change, focus moves to a meaningful heading in the rendered content. ([reactrouter.com](https://reactrouter.com/how-to/accessibility?utm_source=openai))
+□ A programmatically focused heading uses tabIndex={-1}, so it need not become an ordinary Tab stop. ([developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex?utm_source=openai))
+□ The next Tab reaches the next useful control in a logical order; the focus position remains visible. ([w3.org](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html?utm_source=openai))
+□ Returning to the list and opening a detail URL directly both produce an understandable focus starting point.
+
+Verified course plan date: 2026-11-03

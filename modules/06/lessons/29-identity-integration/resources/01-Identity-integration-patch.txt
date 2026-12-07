@@ -1,0 +1,314 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 29: Identity integration
+Resource: Identity integration patch
+Purpose: Provides the typed React integration files used in the demonstration while keeping the supplied identity client as the authentication boundary.
+
+FILE: src/auth/identityClient.ts
+
+export type Capability = "booking:read" | "booking:edit";
+
+export type TestAccountId = "viewer" | "editor";
+
+export type AuthenticatedUser = {
+  id: string;
+  name: string;
+  email: string;
+  capabilities: readonly Capability[];
+};
+
+export type IdentityState =
+  | { status: "loading" }
+  | { status: "anonymous" }
+  | { status: "authenticated"; user: AuthenticatedUser };
+
+export type IdentityClient = {
+  getSnapshot: () => IdentityState;
+  subscribe: (listener: (state: IdentityState) => void) => () => void;
+  signIn: (accountId: TestAccountId) => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
+// Keep the supplied project implementation behind this export.
+export { identityClient } from "../provided/identityClient";
+
+
+FILE: src/auth/IdentityContext.tsx
+
+import {
+  createContext,
+  useEffect,
+  useMemo,
+  useState,
+  type PropsWithChildren,
+} from "react";
+import {
+  identityClient,
+  type IdentityState,
+  type TestAccountId,
+} from "./identityClient";
+
+type IdentityContextValue = {
+  state: IdentityState;
+  signIn: (accountId: TestAccountId) => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
+export const IdentityContext = createContext<IdentityContextValue | null>(null);
+
+export function IdentityProvider({ children }: PropsWithChildren) {
+  const [state, setState] = useState<IdentityState>(() =>
+    identityClient.getSnapshot(),
+  );
+
+  useEffect(() => identityClient.subscribe(setState), []);
+
+  const value = useMemo<IdentityContextValue>(
+    () => ({
+      state,
+      signIn: (accountId) => identityClient.signIn(accountId),
+      signOut: () => identityClient.signOut(),
+    }),
+    [state],
+  );
+
+  return (
+    <IdentityContext.Provider value={value}>
+      {children}
+    </IdentityContext.Provider>
+  );
+}
+
+
+FILE: src/auth/useIdentity.ts
+
+import { useContext } from "react";
+import { IdentityContext } from "./IdentityContext";
+
+export function useIdentity() {
+  const value = useContext(IdentityContext);
+
+  if (value === null) {
+    throw new Error("useIdentity must be used inside IdentityProvider");
+  }
+
+  return value;
+}
+
+
+FILE: src/auth/Can.tsx
+
+import type { ReactNode } from "react";
+import type { Capability } from "./identityClient";
+import { useIdentity } from "./useIdentity";
+
+type CanProps = {
+  capability: Capability;
+  children: ReactNode;
+  fallback?: ReactNode;
+};
+
+export function Can({
+  capability,
+  children,
+  fallback = null,
+}: CanProps) {
+  const { state } = useIdentity();
+
+  if (state.status !== "authenticated") {
+    return fallback;
+  }
+
+  return state.user.capabilities.includes(capability)
+    ? children
+    : fallback;
+}
+
+
+FILE: src/components/AccountMenu.tsx
+
+import { useIdentity } from "../auth/useIdentity";
+
+export function AccountMenu() {
+  const { state, signIn, signOut } = useIdentity();
+
+  if (state.status === "loading") {
+    return <p role="status">Checking account…</p>;
+  }
+
+  if (state.status === "anonymous") {
+    return (
+      <section aria-label="Test account">
+        <button type="button" onClick={() => void signIn("viewer")}>
+          Continue as Viewer
+        </button>
+        <button type="button" onClick={() => void signIn("editor")}>
+          Continue as Editor
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Current account">
+      <p>{state.user.name}</p>
+      <p>{state.user.email}</p>
+      <p>Capabilities</p>
+      <ul>
+        {state.user.capabilities.map((capability) => (
+          <li key={capability}>{capability}</li>
+        ))}
+      </ul>
+      <button type="button" onClick={() => void signOut()}>
+        Sign out
+      </button>
+    </section>
+  );
+}
+
+
+FILE: src/components/BookingEditor.tsx
+
+import { useState } from "react";
+
+type BookingEditorProps = {
+  bookingId: string;
+};
+
+type EditorMessage =
+  | { kind: "success"; text: string }
+  | { kind: "error"; text: string }
+  | null;
+
+export function BookingEditor({ bookingId }: BookingEditorProps) {
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<EditorMessage>(null);
+
+  async function saveAsConfirmed() {
+    setSaving(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch(`/api/bookings/${bookingId}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: "confirmed" }),
+      });
+
+      if (response.status === 401) {
+        setMessage({
+          kind: "error",
+          text: "Your session has ended. Sign in and try again.",
+        });
+        return;
+      }
+
+      if (response.status === 403) {
+        setMessage({
+          kind: "error",
+          text: "You’re signed in, but you don’t have permission to edit this booking.",
+        });
+        return;
+      }
+
+      if (!response.ok) {
+        setMessage({
+          kind: "error",
+          text: "The booking could not be saved.",
+        });
+        return;
+      }
+
+      setMessage({ kind: "success", text: "Booking saved." });
+    } catch {
+      setMessage({
+        kind: "error",
+        text: "The save could not be confirmed. Check the latest booking before retrying.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section aria-label="Booking editor">
+      <button
+        type="button"
+        disabled={saving}
+        onClick={() => void saveAsConfirmed()}
+      >
+        {saving ? "Saving…" : "Save as confirmed"}
+      </button>
+
+      {message ? (
+        <p role={message.kind === "error" ? "alert" : "status"}>
+          {message.text}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+
+FILE: src/components/BookingActions.tsx
+
+import { useState } from "react";
+import { Can } from "../auth/Can";
+import { BookingEditor } from "./BookingEditor";
+
+type BookingActionsProps = {
+  bookingId: string;
+};
+
+export function BookingActions({ bookingId }: BookingActionsProps) {
+  const [isEditing, setIsEditing] = useState(false);
+
+  return (
+    <Can capability="booking:edit">
+      <section aria-label="Booking actions">
+        <button type="button" onClick={() => setIsEditing(true)}>
+          Edit booking
+        </button>
+        {isEditing ? <BookingEditor bookingId={bookingId} /> : null}
+      </section>
+    </Can>
+  );
+}
+
+
+FILE: src/main.tsx
+
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { IdentityProvider } from "./auth/IdentityContext";
+import { App } from "./App";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <IdentityProvider>
+      <App />
+    </IdentityProvider>
+  </StrictMode>,
+);
+
+
+FILE: src/App.tsx
+
+import { AccountMenu } from "./components/AccountMenu";
+import { BookingActions } from "./components/BookingActions";
+
+export function App() {
+  return (
+    <main>
+      <AccountMenu />
+      <article>
+        <h1>Booking BK-2048</h1>
+        <p>Status: pending</p>
+        <BookingActions bookingId="BK-2048" />
+      </article>
+    </main>
+  );
+}
+
+Verified course plan date: 2026-11-03

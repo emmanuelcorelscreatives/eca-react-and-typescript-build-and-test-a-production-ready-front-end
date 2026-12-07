@@ -1,0 +1,165 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 11: Context and reducers
+Resource: Selection flow example
+Purpose: Complete App component for following the narrow-provider demonstration in a React and TypeScript project.
+
+import { createContext, useContext, useReducer, useState } from "react";
+import type { Dispatch, ReactNode } from "react";
+
+const bookings = [
+  { id: "BK-104", guest: "Alex Morgan" },
+  { id: "BK-205", guest: "Sam Lee" },
+] as const;
+
+type FlowState =
+  | { step: "choose"; bookingId: string | null }
+  | { step: "review"; bookingId: string };
+
+type FlowAction =
+  | { type: "selected"; bookingId: string }
+  | { type: "continued" }
+  | { type: "wentBack" }
+  | { type: "cleared" };
+
+const initialFlow: FlowState = { step: "choose", bookingId: null };
+
+function flowReducer(state: FlowState, action: FlowAction): FlowState {
+  switch (action.type) {
+    case "selected":
+      return state.step === "choose"
+        ? { step: "choose", bookingId: action.bookingId }
+        : state;
+    case "continued":
+      return state.step === "choose" && state.bookingId !== null
+        ? { step: "review", bookingId: state.bookingId }
+        : state;
+    case "wentBack":
+      return state.step === "review"
+        ? { step: "choose", bookingId: state.bookingId }
+        : state;
+    case "cleared":
+      return initialFlow;
+  }
+}
+
+type FlowValue = {
+  state: FlowState;
+  dispatch: Dispatch<FlowAction>;
+};
+
+const FlowContext = createContext<FlowValue | null>(null);
+
+function useFlow(): FlowValue {
+  const value = useContext(FlowContext);
+  if (value === null) {
+    throw new Error("Selection flow must be inside FlowProvider");
+  }
+  return value;
+}
+
+function FlowProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(flowReducer, initialFlow);
+  return (
+    <FlowContext.Provider value={{ state, dispatch }}>
+      {children}
+    </FlowContext.Provider>
+  );
+}
+
+function BookingChoices() {
+  const { state, dispatch } = useFlow();
+  if (state.step !== "choose") return null;
+
+  return (
+    <section aria-label="Booking choices">
+      <ul>
+        {bookings.map((booking) => (
+          <li key={booking.id}>
+            <button
+              type="button"
+              aria-pressed={state.bookingId === booking.id}
+              onClick={() =>
+                dispatch({ type: "selected", bookingId: booking.id })
+              }
+            >
+              Select {booking.id} for {booking.guest}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SelectionControls() {
+  const { state, dispatch } = useFlow();
+
+  if (state.step === "choose") {
+    return (
+      <button
+        type="button"
+        disabled={state.bookingId === null}
+        onClick={() => dispatch({ type: "continued" })}
+      >
+        Continue
+      </button>
+    );
+  }
+
+  return (
+    <div>
+      <button type="button" onClick={() => dispatch({ type: "wentBack" })}>
+        Back
+      </button>
+      <button type="button" onClick={() => dispatch({ type: "cleared" })}>
+        Clear selection
+      </button>
+    </div>
+  );
+}
+
+function BookingReview() {
+  const { state } = useFlow();
+  if (state.step !== "review") return null;
+
+  return (
+    <section aria-label="Selection review">
+      <p>Ready to review booking {state.bookingId}.</p>
+    </section>
+  );
+}
+
+function TipsToggle() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <aside>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Hide tips" : "Show tips"}
+      </button>
+      {open && <p>Choose a booking, then continue to review it.</p>}
+    </aside>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <h1>Bookings</h1>
+      <TipsToggle />
+      <FlowProvider>
+        <section aria-label="Booking selection">
+          <BookingChoices />
+          <SelectionControls />
+          <BookingReview />
+        </section>
+      </FlowProvider>
+    </main>
+  );
+}
+
+
+Verified course plan date: 2026-11-03

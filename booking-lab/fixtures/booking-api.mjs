@@ -1,0 +1,81 @@
+import { randomUUID } from 'node:crypto'
+
+const statuses = new Set(['pending', 'confirmed', 'cancelled'])
+const initial = [
+  { id: 'BK-2048', guestName: 'Maya Chen', status: 'pending', version: 7 },
+  { id: 'BK-2049', guestName: 'Noah Reed', status: 'confirmed', version: 3 },
+]
+
+// Disposable loopback fixture: choosing a persona is NOT real authentication.
+export function bookingFixture() {
+  const sessions = new Map()
+  return {
+    name: 'local-booking-fixture',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = new URL(req.url, 'http://localhost')
+        if (!url.pathname.startsWith('/api/')) return next()
+        const reply = (code, body, cookie) => {
+          res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(cookie ? { 'Set-Cookie': cookie } : {}) })
+          res.end(JSON.stringify(body))
+        }
+        const readBody = async () => {
+          let text = ''
+          for await (const chunk of req) {
+            text += chunk.toString()
+            if (Buffer.byteLength(text) > 1024) throw Error('Fixture body too large')
+          }
+          return JSON.parse(text)
+        }
+        const token = /(?:^|;\s*)booking_lab=([a-f0-9-]+)/.exec(req.headers.cookie ?? '')?.[1]
+        if (sessions.get(token)?.expiresAt <= Date.now()) sessions.delete(token)
+        const session = sessions.get(token)
+        const cookie = (value, age) => `booking_lab=${value}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${age}`
+        try {
+          if (req.method !== 'GET' && req.headers.origin !== `http://${req.headers.host}`) return reply(403, { message: 'Use the local lab origin.' })
+          if (url.pathname === '/api/session') {
+            if (req.method === 'GET') return reply(200, { account: session?.account ?? null, scope: session?.scope ?? null })
+            if (req.method === 'DELETE') {
+              sessions.delete(token)
+              return reply(200, { account: null, scope: null }, cookie('', 0))
+            }
+            if (req.method === 'POST') {
+              const { account } = await readBody()
+              if (account !== 'viewer' && account !== 'editor') return reply(400, { message: 'Choose a listed test persona.' })
+              sessions.delete(token)
+              // Keep the disposable process bounded even if tests abandon cookies.
+              if (sessions.size >= 100) sessions.delete(sessions.keys().next().value)
+              const key = randomUUID(), scope = randomUUID()
+              sessions.set(key, { account, scope, expiresAt: Date.now() + 1800000, records: structuredClone(initial) })
+              return reply(200, { account, scope }, cookie(key, 1800))
+            }
+            return reply(405, { message: 'Method not supported.' })
+          }
+          if (!session) return reply(401, { message: 'Sign in again.' })
+          if (url.pathname === '/api/bookings' && req.method === 'GET') {
+            const filter = url.searchParams.get('status')
+            if (filter && !statuses.has(filter)) return reply(400, { message: 'Invalid filter.' })
+            return reply(200, { bookings: session.records.filter(b => !filter || b.status === filter) })
+          }
+          const id = /^\/api\/bookings\/([A-Z0-9-]+)$/.exec(url.pathname)?.[1]
+          if (!id) return reply(404, { message: 'Not found.' })
+          if (req.method === 'PATCH' && session.account !== 'editor') return reply(403, { message: 'This persona cannot edit bookings.' })
+          const record = session.records.find(x => x.id === id)
+          if (!record) return reply(404, { message: 'Booking not found.' })
+          if (req.method === 'GET') return reply(200, record)
+          if (req.method !== 'PATCH') return reply(405, { message: 'Method not supported.' })
+          const { status, version } = await readBody()
+          if (!statuses.has(status) || !Number.isSafeInteger(version)) return reply(422, { message: 'Provide a valid status and captured version.' })
+          await new Promise(resolve => setTimeout(resolve, 350))
+          if (sessions.get(token) !== session || session.expiresAt <= Date.now()) return reply(401, { message: 'Sign in again.' })
+          if (record.version !== version) return reply(409, { message: 'The booking has a newer version.' })
+          record.status = status
+          record.version += 1
+          return reply(200, record)
+        } catch {
+          return reply(400, { message: 'Invalid fixture request.' })
+        }
+      })
+    },
+  }
+}

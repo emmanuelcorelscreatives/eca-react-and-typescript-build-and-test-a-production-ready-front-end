@@ -1,0 +1,72 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 7: Challenge and review: Typed React foundations
+Resource: Typed booking contract challenge
+Purpose: Provide a reproducible starting file, the exact input change, the precise repair, and a place to retain the student's real command results.
+
+STARTING FILE — src/ContractChallenge.tsx
+
+type Booking =
+  | { id: string; guest: string; status: 'confirmed' }
+  | { id: string; guest: string; status: 'pending' };
+
+const sampleBookings = [
+  { id: 'BK-104', guest: 'Avery', status: 'confirmed' },
+  { id: 'BK-105', guest: 'Sam', status: 'pending' },
+] satisfies Booking[];
+
+function describeBooking(booking: Booking): string {
+  switch (booking.status) {
+    case 'confirmed':
+      return 'Confirmed';
+    case 'pending':
+      return 'Pending';
+    default: {
+      const unreachable: never = booking;
+      return unreachable;
+    }
+  }
+}
+
+export function ContractChallenge() {
+  return (
+    <section aria-label="Booking contract check">
+      <h2>Sample bookings</h2>
+      <ul>
+        {sampleBookings.map((booking) => (
+          <li key={booking.id}>
+            {booking.id} — {booking.guest}: {describeBooking(booking)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+INTEGRATION — In src/App.tsx, add this import, then place the component inside the existing main content without removing the dashboard:
+import { ContractChallenge } from './ContractChallenge';
+<ContractChallenge />
+
+INPUT CHANGE — Replace only Sam's object with:
+{ id: 'BK-105', guest: 'Sam', status: 'cancelled', cancellationReason: 'Guest requested cancellation' },
+Run the project's type-check and build before repairing the contract.
+
+REPAIR — Add this third member to Booking:
+| { id: string; guest: string; status: 'cancelled'; cancellationReason: string };
+Then add this branch before default in describeBooking:
+case 'cancelled':
+  return `Cancelled: ${booking.cancellationReason}`;
+Keep the changed sample, the satisfies check, and the never assignment.
+
+EVIDENCE FILE — Save as challenge-evidence.txt in the project root. Fill with results from your own terminal; do not substitute predicted output.
+Baseline type-check command and output:
+Baseline build command and output:
+Changed sample object:
+Changed-input type-check command and output:
+Changed-input build command and output:
+Corrected type-check command and output:
+Corrected build command and output:
+Browser observation:
+Reason for adding the contract member:
+Reason for adding the switch branch:
+Remaining diagnostic, if any:
+
+Verified course plan date: 2026-11-03

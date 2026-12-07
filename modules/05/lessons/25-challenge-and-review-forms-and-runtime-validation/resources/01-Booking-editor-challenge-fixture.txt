@@ -1,0 +1,150 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 25: Challenge and review: Forms and runtime validation
+Resource: Booking editor challenge fixture
+Purpose: A self-contained editor for a copy of the existing React and TypeScript project, with a reproducible broken handler and its repair.
+
+In a copy of your existing React and TypeScript project, put the following in src/BookingEditor.tsx and render it from src/App.tsx. Run the development command already configured for your project. The fixture is local: saveBooking returns controlled outcomes and makes no network request.
+
+src/App.tsx
+import BookingEditor from './BookingEditor';
+
+export default function App() {
+  return <BookingEditor />;
+}
+
+src/BookingEditor.tsx — corrected version
+import { useState, type FormEvent } from 'react';
+
+type Booking = { id: string; guestName: string; nights: number };
+type BookingDraft = { guestName: string; nights: string };
+type EditableBooking = { guestName: string; nights: number };
+type FieldErrors = Partial<Record<keyof BookingDraft, string>>;
+type Validation =
+  | { ok: true; value: EditableBooking }
+  | { ok: false; errors: FieldErrors };
+type SaveResult =
+  | { ok: true; status: 200; booking: EditableBooking }
+  | { ok: false; status: 422; errors: FieldErrors };
+
+const initialBooking: Booking = {
+  id: 'B-104',
+  guestName: 'Maya Chen',
+  nights: 2,
+};
+
+function validateDraft(draft: BookingDraft): Validation {
+  const errors: FieldErrors = {};
+  const guestName = draft.guestName.trim();
+  const nights = Number(draft.nights);
+  if (!guestName) errors.guestName = 'Guest name is required.';
+  if (!draft.nights.trim() || !Number.isInteger(nights) || nights < 1 || nights > 14) {
+    errors.nights = 'Enter a whole number of nights from 1 to 14.';
+  }
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { guestName, nights } };
+}
+
+async function saveBooking(values: EditableBooking): Promise<SaveResult> {
+  await Promise.resolve();
+  if (!values.guestName.trim()) {
+    return { ok: false, status: 422, errors: { guestName: 'Guest name is required.' } };
+  }
+  if (values.guestName === 'Reserved') {
+    return {
+      ok: false,
+      status: 422,
+      errors: { guestName: 'Reserved is not available for this booking.' },
+    };
+  }
+  if (!Number.isInteger(values.nights) || values.nights < 1 || values.nights > 14) {
+    return {
+      ok: false,
+      status: 422,
+      errors: { nights: 'Enter a whole number of nights from 1 to 14.' },
+    };
+  }
+  return { ok: true, status: 200, booking: values };
+}
+
+export default function BookingEditor() {
+  const [saved, setSaved] = useState<Booking>(initialBooking);
+  const [draft, setDraft] = useState<BookingDraft>({
+    guestName: initialBooking.guestName,
+    nights: String(initialBooking.nights),
+  });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [message, setMessage] = useState('');
+
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrors({});
+    const validation = validateDraft(draft);
+    if (!validation.ok) {
+      setErrors(validation.errors);
+      setMessage('Check the fields');
+      return;
+    }
+    const result = await saveBooking(validation.value);
+    if (!result.ok) {
+      setErrors(result.errors);
+      setMessage('Save rejected');
+      return;
+    }
+    setSaved({ ...saved, ...result.booking });
+    setDraft({
+      guestName: result.booking.guestName,
+      nights: String(result.booking.nights),
+    });
+    setMessage('Saved');
+  }
+
+  return (
+    <main>
+      <h1>Booking editor</h1>
+      <p>Saved booking {saved.id}: {saved.guestName} — {saved.nights} nights</p>
+      <form onSubmit={handleSave} noValidate>
+        <div>
+          <label htmlFor="guestName">Guest name</label>
+          <input
+            id="guestName"
+            value={draft.guestName}
+            onChange={event => setDraft(previous => ({ ...previous, guestName: event.target.value }))}
+            aria-describedby={errors.guestName ? 'guestNameError' : undefined}
+          />
+          {errors.guestName && <p id="guestNameError">{errors.guestName}</p>}
+        </div>
+        <div>
+          <label htmlFor="nights">Nights</label>
+          <input
+            id="nights"
+            type="text"
+            inputMode="numeric"
+            value={draft.nights}
+            onChange={event => setDraft(previous => ({ ...previous, nights: event.target.value }))}
+            aria-describedby={errors.nights ? 'nightsError' : undefined}
+          />
+          {errors.nights && <p id="nightsError">{errors.nights}</p>}
+        </div>
+        <button type="submit">Save booking</button>
+        <p role="status">{message}</p>
+      </form>
+    </main>
+  );
+}
+
+To reproduce the failure first, replace only handleSave in the corrected file with this broken handler. After observing both failures, restore the corrected handler above.
+
+async function handleSave(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  setErrors({});
+  const values = { guestName: draft.guestName, nights: Number(draft.nights) };
+  setSaved({ ...saved, ...values });
+  setDraft({ guestName: saved.guestName, nights: String(saved.nights) });
+  setMessage('Saved');
+  const result = await saveBooking(values);
+  if (!result.ok) {
+    setErrors(result.errors);
+    setMessage('Save rejected');
+  }
+}
+
+Verified course plan date: 2026-11-03

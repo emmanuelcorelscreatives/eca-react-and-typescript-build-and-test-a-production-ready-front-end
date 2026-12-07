@@ -1,0 +1,125 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 33: Network mocking
+Resource: network-mocking-demo-files
+Purpose: Provides the complete fixture, MSW handlers, Vitest setup, and dashboard network-state tests used in the lesson.
+
+FILE: src/test/fixtures/bookings.ts
+
+export const bookingsFixture = [
+  {
+    id: 'booking-1042',
+    guestName: 'Avery Stone',
+    roomName: 'Ocean 204',
+    checkIn: '2026-11-12',
+    checkOut: '2026-11-15',
+    status: 'confirmed',
+  },
+  {
+    id: 'booking-1043',
+    guestName: 'Jordan Lee',
+    roomName: 'Garden 118',
+    checkIn: '2026-11-13',
+    checkOut: '2026-11-14',
+    status: 'pending',
+  },
+]
+
+FILE: src/test/mocks/handlers.ts
+
+import { http, HttpResponse } from 'msw/http'
+import { bookingsFixture } from '../fixtures/bookings'
+
+export const bookingsUrl = '*/api/bookings'
+
+export const handlers = [
+  http.get(bookingsUrl, () => HttpResponse.json(bookingsFixture)),
+]
+
+FILE: src/test/mocks/server.ts
+
+import { setupServer } from 'msw/node'
+import { handlers } from './handlers'
+
+export const server = setupServer(...handlers)
+
+FILE: src/test/mocks/bookingScenarios.ts
+
+import { http, HttpResponse } from 'msw/http'
+import { delay } from 'msw/utils/delay'
+import { bookingsFixture } from '../fixtures/bookings'
+import { bookingsUrl } from './handlers'
+
+export const delayedBookingsHandler = http.get(bookingsUrl, async () => {
+  await delay(800)
+  return HttpResponse.json(bookingsFixture)
+})
+
+export const failedBookingsHandler = http.get(bookingsUrl, () =>
+  HttpResponse.json(
+    { message: 'Bookings are temporarily unavailable.' },
+    { status: 503 },
+  ),
+)
+
+FILE: src/test/setup.ts
+
+import '@testing-library/jest-dom/vitest'
+import { afterAll, afterEach, beforeAll } from 'vitest'
+import { cleanup } from '@testing-library/react'
+import { server } from './mocks/server'
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterEach(() => { cleanup(); server.resetHandlers() })
+afterAll(() => server.close())
+
+FILE: src/features/bookings/BookingDashboard.network.test.tsx
+
+import { render, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+import {
+  delayedBookingsHandler,
+  failedBookingsHandler,
+} from '../../test/mocks/bookingScenarios'
+import { server } from '../../test/mocks/server'
+import { BookingDashboard } from './BookingDashboard'
+
+describe('BookingDashboard network states', () => {
+  test('keeps loading visible while bookings are delayed', async () => {
+    server.use(delayedBookingsHandler)
+
+    render(<BookingDashboard />)
+
+    expect(screen.getByRole('status')).toHaveTextContent(/loading bookings/i)
+    expect(
+      screen.queryByRole('row', { name: /avery stone/i }),
+    ).not.toBeInTheDocument()
+
+    expect(
+      await screen.findByRole(
+        'row',
+        { name: /avery stone/i },
+        { timeout: 1500 },
+      ),
+    ).toBeInTheDocument()
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  test('shows an error when booking loading fails', async () => {
+    server.use(failedBookingsHandler)
+
+    render(<BookingDashboard />)
+
+    expect(screen.getByRole('status')).toHaveTextContent(/loading bookings/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /unable to load bookings\. try again\./i,
+    )
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('row', { name: /avery stone/i }),
+    ).not.toBeInTheDocument()
+  })
+})
+
+Version note: the runnable companion pins MSW 3.0.9, whose supported strict option is onUnhandledFrame. The MSW 2 API used onUnhandledRequest instead; do not install an unpinned major and assume setup options are interchangeable. Both DOM cleanup and handler reset are required between these tests.
+
+Verified course plan date: 2026-11-03

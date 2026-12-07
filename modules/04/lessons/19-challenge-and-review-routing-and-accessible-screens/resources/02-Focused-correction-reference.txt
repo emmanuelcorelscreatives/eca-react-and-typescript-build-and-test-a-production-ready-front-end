@@ -1,0 +1,33 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 19: Challenge and review: Routing and accessible screens
+Resource: Focused correction reference
+Purpose: Provide compact code shapes for adapting the correction to the existing dashboard, with source checks kept out of the narration.
+
+Adapt names to your existing components and supplied booking collection; do not create a second source of booking records.
+
+Detail route pattern: /bookings/:bookingId
+const { bookingId } = useParams();
+const booking = bookings.find((item) => item.id === bookingId);
+if (!booking) return <BookingNotFound />;
+
+From the list:
+<Link to={{ pathname: `/bookings/${booking.id}`, search: location.search }}>{booking.id}</Link>
+
+From the detail:
+<Link to={{ pathname: '/bookings', search: location.search }}>Back to bookings</Link>
+
+Route heading, used by screens that mount on route entry:
+import { useEffect, useRef, type ReactNode } from 'react';
+
+export function RouteHeading({ children }: { children: ReactNode }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  return <h1 ref={heading} tabIndex={-1}>{children}</h1>;
+}
+
+For a detail screen that can change booking without unmounting, use <RouteHeading key={booking.id}> around the booking heading. Preserve a visible focus style. Use the existing route's not-found presentation when the lookup has no match.
+
+Source checks: React Router obtains a matched dynamic segment through useParams. ([api.reactrouter.com](https://api.reactrouter.com/v7/functions/react-router.useParams.html?utm_source=openai)) React Router Link accepts pathname and search in its destination. ([reactrouter.com](https://reactrouter.com/api/components/Link?utm_source=openai)) URL search parameters represent values after the question mark. ([reactrouter.com](https://reactrouter.com/start/declarative/url-values?utm_source=openai)) Browser back moves to the preceding history entry, if one exists. ([developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/API/History/back?utm_source=openai)) An element with tabindex minus one can receive programmatic focus without entering ordinary Tab order. ([w3.org](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/?utm_source=openai)) React runs an effect on mount when it is declared with an empty dependency list. ([react.dev](https://react.dev/reference/react/useEffect?utm_source=openai))
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,41 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #17212b;
+  background: #f4f6f8;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.dashboard {
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.dashboard-header { margin-bottom: 1.5rem; }
+.dashboard-header h1 { margin: 0 0 0.4rem; }
+.dashboard-header p { margin: 0; color: #465463; }
+.dashboard-main { display: grid; gap: 1.5rem; }
+
+.summary,
+.bookings-section {
+  background: white;
+  border: 1px solid #d8e0e7;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.summary p { margin: 0 0 0.4rem; }
+.summary strong { font-size: 2rem; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; min-width: 42rem; border-collapse: collapse; text-align: left; }
+caption { text-align: left; font-weight: 700; padding-bottom: 1rem; }
+th, td { padding: 0.85rem; border-bottom: 1px solid #e2e8ed; }
+th { color: #394b5b; }
+.status { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-weight: 600; }
+.status--confirmed { color: #155b38; background: #ddf3e5; }
+.status--pending { color: #694600; background: #fff1c9; }
+.status--cancelled { color: #79303b; background: #fce3e7; }

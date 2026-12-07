@@ -1,0 +1,169 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 23: Server errors
+Resource: Booking editor server-response example
+Purpose: A self-contained React and TypeScript example for practicing validation and conflict feedback. Place its contents in src/App.tsx in an existing React and TypeScript project.
+
+import { useState, type FormEvent } from 'react';
+
+type Draft = { guestName: string; checkIn: string };
+type FieldErrors = Partial<Record<keyof Draft, string>>;
+type EditorFeedback =
+  | { kind: 'validation'; message: string; fieldErrors: FieldErrors }
+  | { kind: 'conflict'; message: string }
+  | { kind: 'other'; message: string };
+type ExampleKind = 'validation' | 'conflict';
+
+const validationReply = {
+  code: 'VALIDATION_FAILED',
+  message: 'Review the marked fields.',
+  fieldErrors: {
+    guestName: 'Enter a first and last name.',
+    checkIn: 'This check-in date is unavailable.',
+  },
+};
+
+const conflictReply = {
+  code: 'BOOKING_CONFLICT',
+  message: 'The booking changed while you were editing.',
+};
+
+function exampleResponse(kind: ExampleKind): Response {
+  const body = kind === 'validation' ? validationReply : conflictReply;
+  return new Response(JSON.stringify(body), {
+    status: kind === 'validation' ? 422 : 409,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function messageOr(body: Record<string, unknown>, fallback: string): string {
+  return typeof body.message === 'string' && body.message.trim()
+    ? body.message
+    : fallback;
+}
+
+async function mapServerError(response: Response): Promise<EditorFeedback> {
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (response.status === 422 && isRecord(body) && body.code === 'VALIDATION_FAILED') {
+    const fieldErrors: FieldErrors = {};
+    if (isRecord(body.fieldErrors)) {
+      for (const field of ['guestName', 'checkIn'] as const) {
+        const value = body.fieldErrors[field];
+        if (typeof value === 'string' && value.trim()) {
+          fieldErrors[field] = value;
+        }
+      }
+    }
+    return {
+      kind: 'validation',
+      message: messageOr(body, 'Check your booking details.'),
+      fieldErrors,
+    };
+  }
+
+  if (response.status === 409 && isRecord(body) && body.code === 'BOOKING_CONFLICT') {
+    return {
+      kind: 'conflict',
+      message: 'This booking changed while you were editing. Your entries are still here. Review the booking before saving again.',
+    };
+  }
+
+  return {
+    kind: 'other',
+    message: "We couldn't save your changes. Your entries are still here. Please try again.",
+  };
+}
+
+export default function App() {
+  const [draft, setDraft] = useState<Draft>({
+    guestName: 'Ari',
+    checkIn: '2026-11-12',
+  });
+  const [feedback, setFeedback] = useState<EditorFeedback | null>(null);
+  const [exampleKind, setExampleKind] = useState<ExampleKind>('validation');
+  const errors: FieldErrors =
+    feedback?.kind === 'validation' ? feedback.fieldErrors : {};
+
+  function updateField(field: keyof Draft, value: string) {
+    setDraft(current => ({ ...current, [field]: value }));
+    setFeedback(current => {
+      if (current?.kind !== 'validation' || !current.fieldErrors[field]) {
+        return current;
+      }
+      const remaining = { ...current.fieldErrors };
+      delete remaining[field];
+      return Object.values(remaining).some(Boolean)
+        ? { ...current, fieldErrors: remaining }
+        : null;
+    });
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFeedback(null);
+    // An example Response stands in for a server reply in this focused exercise.
+    const response = exampleResponse(exampleKind);
+    if (!response.ok) {
+      setFeedback(await mapServerError(response));
+    }
+  }
+
+  return (
+    <main style={{ maxWidth: 560, margin: '2rem auto', fontFamily: 'system-ui' }}>
+      <h1>Booking editor</h1>
+      <form onSubmit={handleSubmit}>
+        <p>
+          <label htmlFor="exampleKind">Example response</label><br />
+          <select
+            id="exampleKind"
+            value={exampleKind}
+            onChange={event => setExampleKind(event.target.value as ExampleKind)}
+          >
+            <option value="validation">Validation response</option>
+            <option value="conflict">Conflict response</option>
+          </select>
+        </p>
+
+        {feedback && <p role="alert">{feedback.message}</p>}
+
+        <p>
+          <label htmlFor="guestName">Guest name</label><br />
+          <input
+            id="guestName"
+            value={draft.guestName}
+            onChange={event => updateField('guestName', event.target.value)}
+            aria-invalid={Boolean(errors.guestName)}
+            aria-describedby={errors.guestName ? 'guestName-error' : undefined}
+          />
+          {errors.guestName && <span id="guestName-error"><br />{errors.guestName}</span>}
+        </p>
+
+        <p>
+          <label htmlFor="checkIn">Check-in date</label><br />
+          <input
+            id="checkIn"
+            type="date"
+            value={draft.checkIn}
+            onChange={event => updateField('checkIn', event.target.value)}
+            aria-invalid={Boolean(errors.checkIn)}
+            aria-describedby={errors.checkIn ? 'checkIn-error' : undefined}
+          />
+          {errors.checkIn && <span id="checkIn-error"><br />{errors.checkIn}</span>}
+        </p>
+
+        <button type="submit">Save changes</button>
+      </form>
+    </main>
+  );
+}
+
+
+Verified course plan date: 2026-11-03

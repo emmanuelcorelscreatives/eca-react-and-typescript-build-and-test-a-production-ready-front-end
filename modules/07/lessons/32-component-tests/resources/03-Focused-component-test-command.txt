@@ -1,0 +1,7 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 32: Component tests
+Resource: Focused component-test command
+Purpose: Runs the demonstrated component test once from the project root.
+
+npm run test -- src/features/bookings/BookingList.test.tsx --run
+
+Verified course plan date: 2026-11-03

@@ -1,0 +1,153 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 49: Challenge and review: Capstone release review
+Resource: Capstone Reproducibility Review Record
+Purpose: Record the exact submission identity, live API observations, test results, recovery results, instruction correction, and final reproducibility determination.
+
+CAPSTONE REPRODUCIBILITY REVIEW RECORD
+
+REVIEW DETAILS
+Reviewer: ______________________________
+Review started: _________________________
+Review completed: _______________________
+Submission location: ____________________
+
+SUBMISSION IDENTITY
+Documented release tag: _________________
+Repository commit hash: _________________
+Documented deployment version: __________
+Observed deployment version: ____________
+Browser and version: ____________________
+Operating system: _______________________
+Node version: ___________________________
+npm version: ____________________________
+
+ACCESS CHECK
+Repository accessible: matched / mismatched / blocked
+Live application accessible: matched / mismatched / blocked
+Reviewer identity available through documented secure route: matched / mismatched / blocked
+Required evidence accessible: matched / mismatched / blocked
+Recovery controls accessible to authorized reviewer: matched / mismatched / blocked
+Access notes: ___________________________
+
+CLEAN INSTALL
+Working directory: ______________________
+Documented install command: _____________
+Exit status: ____________________________
+Observed result: ________________________
+Unexpected file changes: ________________
+Evidence filename or location: __________
+
+LIVE API JOURNEY
+Supplied booking identifier: ____________
+Route used to locate booking: ___________
+Reversible field: _______________________
+Original value observed: ________________
+Supplied changed value: _________________
+
+Mutation attempt
+Time submitted: _________________________
+Visible pending state: __________________
+Visible completion state: _______________
+Request method: _________________________
+Request address without credentials: _____
+Response status: ________________________
+Response identifies changed value: yes / no / unclear
+
+Fresh-read verification
+Page reloaded: yes / no
+Direct detail route reopened: yes / no
+Value observed after fresh read: _________
+Changed value persisted: matched / mismatched / blocked
+Evidence filename or location: __________
+
+Cleanup
+Original value submitted once: yes / no
+Page reloaded after cleanup: yes / no
+Value observed after cleanup: ___________
+Original value restored: matched / mismatched / blocked
+Cleanup evidence: _______________________
+
+AUTOMATED CHECKS
+For every command, retain the exact command and actual exit status.
+
+Command 1: _____________________________
+Purpose: _______________________________
+Exit status: ____________________________
+Observed result: ________________________
+Evidence: ______________________________
+
+Command 2: _____________________________
+Purpose: _______________________________
+Exit status: ____________________________
+Observed result: ________________________
+Evidence: ______________________________
+
+Command 3: _____________________________
+Purpose: _______________________________
+Exit status: ____________________________
+Observed result: ________________________
+Evidence: ______________________________
+
+Browser-test target environment: ________
+Relevant browser journey name: __________
+Relevant component test name: ___________
+Generated report location: ______________
+Fixture-based test evidence kept separate from live API evidence: yes / no
+
+RECOVERY PROCEDURE
+Starting deployed version: ______________
+Documented known-good version: __________
+Documented source identifier: ___________
+Documented artifact identifier: _________
+Documented configuration target: ________
+Documented environment: _________________
+Recovery steps followed without substitution: yes / no
+Observed recovered version: _____________
+Post-recovery smoke path: _______________
+Smoke-path observation: _________________
+Recovery result: matched / mismatched / blocked
+Recovery evidence: ______________________
+
+EVIDENCE COMPARISON
+Claim | Documented expectation | Observed result | Evidence | Status
+Repository identity | | | | matched / mismatched / blocked
+Deployed version | | | | matched / mismatched / blocked
+Sign-in | | | | matched / mismatched / blocked
+Booking lookup | | | | matched / mismatched / blocked
+Changed value after reload | | | | matched / mismatched / blocked
+Original value after cleanup | | | | matched / mismatched / blocked
+Type check | | | | matched / mismatched / blocked
+Component tests | | | | matched / mismatched / blocked
+Browser journey | | | | matched / mismatched / blocked
+Recovery target | | | | matched / mismatched / blocked
+Post-recovery smoke path | | | | matched / mismatched / blocked
+
+INSTRUCTION DEFECT AND CORRECTION
+Attempt 1 step: _________________________
+Original instruction: ___________________
+Actual observed problem: ________________
+Why the instruction was insufficient: ___
+Corrected instruction: __________________
+Earliest clean point used for Attempt 2: _
+Attempt 2 observed result: ______________
+Correction sufficient: yes / no / blocked
+
+FINAL DETERMINATION
+Live journey reproducible: yes / no / blocked
+Relevant automated checks reproducible: yes / no / blocked
+Recovery procedure reproducible: yes / no / blocked
+Remaining blocker or mismatch: __________
+Effect on release evidence: ______________
+Final determination: ____________________
+
+NEXT IMPROVEMENT
+Review finding to address: ______________
+Proposed improvement: ___________________
+Evidence required after improvement: ____
+
+SECURITY CHECK
+No passwords retained: confirmed / needs correction
+No tokens retained: confirmed / needs correction
+No authorization headers retained: confirmed / needs correction
+No unnecessary personal data retained: confirmed / needs correction
+
+Verified course plan date: 2026-11-03

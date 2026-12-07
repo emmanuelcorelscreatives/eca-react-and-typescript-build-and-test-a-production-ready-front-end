@@ -1,0 +1,85 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 48: Guided build: Capstone release review
+Resource: Capstone handover file set
+Purpose: Copyable structure for the five handover files; replace bracketed fields with actual repository paths and observations before delivery.
+
+handover/START-HERE.md
+
+# Start here
+Submitted revision: [final committed revision]
+Application: [repository and dashboard location]
+Runtime: [version required by the repository]
+Access needed: [API, identity, test account, deployment permissions as applicable; never credentials]
+
+1. Install: [exact install command supported by this repository and its lockfile].
+2. Set public configuration: [actual setting name], [safe example value or source of value]. Never enter a secret in browser-exposed configuration.
+3. Start the API: [actual documented command and prerequisite].
+4. Start the dashboard: [actual package script]. Open the address printed by that command.
+5. Run checks: [exact type-check command]; [exact build command]; [exact component-test command]; [exact browser-test command and service prerequisites]. Remove an entry if the corresponding script does not exist; explain any distinct documented procedure instead.
+6. Follow the integration journey in EVIDENCE.md.
+
+Stage outcomes: STAGES.md
+Check results and journey: EVIDENCE.md
+Decision and limits: RELEASE.md
+Recovery: RECOVERY.md
+
+handover/STAGES.md
+
+# Stage evidence
+For each entry, replace both bracketed fields with something a recipient can open or perform.
+01 Typed React foundations — [real code or test path]; check: [observable check].
+02 State and effects — [real code or test path]; check: [observable check].
+03 Routing and accessible screens — [real code or test path]; check: [observable check].
+04 Forms and runtime validation — [real code or test path]; check: [observable check].
+05 Server state and authorization boundaries — [real code or test path]; check: [observable check].
+06 Automated quality — [real test path or report]; check: [observable check].
+07 Performance and delivery — [real measurement or deployment record]; check: [observable check].
+08 Capstone release review — [real handover path]; check: [repeated acceptance check].
+
+handover/EVIDENCE.md
+
+# Observed evidence
+Revision: [revision tested]
+Date and environment: [date, local or deployed environment, public API target]
+Commands and results:
+- [exact command] — [observed exit status and short result]; [safe log or report location].
+- [repeat for each command actually run].
+Primary journey:
+- Sign in: [observed result and safe evidence location].
+- Booking list to detail: [observed UI, request, and status].
+- Permitted edit and submission: [observed UI, request, and status].
+- Return, reopen, and reload: [observed value from fresh read].
+Negative case and correction:
+- Required field left empty: [observed message, draft behavior, and whether a request was sent].
+- Field corrected and resubmitted: [observed result].
+Repeated acceptance check: [date, steps, observed result, supporting test paths].
+Redactions: [what was removed from retained captures or logs].
+Unresolved discrepancy: [description and linked issue, or none observed].
+
+handover/RELEASE.md
+
+# Release record
+Decision and date: [copy from existing decision record].
+Submitted revision: [final committed revision].
+Evidence informing decision: [paths into EVIDENCE.md and existing records].
+Deployment performed: [yes or no].
+If yes: [actual deployed address, build or artifact identifier, verification observation].
+If no: [actual local integration scope; do not fill deployment fields].
+Remaining risks and limits: [copy the decision record's still-applicable items].
+Access or environment dependencies for handover: [safe descriptions only].
+
+handover/RECOVERY.md
+
+# Recovery guide
+Current deployed artifact: [actual identifier, or not deployed].
+Known-good artifact: [actual identifier and storage location, if established].
+Earlier rollback record: [real path, if one exists].
+Authorized operator and deployment system: [role and system, no credential].
+Restore procedure: [actual documented steps for selecting and restoring the known-good artifact].
+Post-restore checks: [verify served version, public configuration, list-to-detail journey, and a fresh API read].
+Observed live restoration: [date and result only if performed].
+Simulation: [rehearsal date, procedure, and observed result only if performed].
+Escalation if restoration or checks fail: [actual team or documented contact route].
+
+Technical reference notes for adapting the template: npm ci uses an existing package lock and fails rather than updating a mismatched lockfile. ([docs.npmjs.com](https://docs.npmjs.com/cli/commands/npm-ci/?utm_source=openai)) Running npm run without a script name lists available scripts. ([docs.npmjs.com](https://docs.npmjs.com/cli/v9/commands/npm-run-script/?v=true&utm_source=openai)) Vite exposes VITE_-prefixed variables to browser code, so they must not contain secrets. ([vite.dev](https://vite.dev/guide/env-and-mode?utm_source=openai)) Chrome DevTools Network shows request status and can preserve requests across navigation. ([developer.chrome.com](https://developer.chrome.com/docs/devtools/network/reference/?hl=en&utm_source=openai)) Git status reports working-tree changes, while git rev-parse identifies a revision. ([git-scm.com](https://git-scm.com/docs/git-status?utm_source=openai))
+
+Verified course plan date: 2026-11-03

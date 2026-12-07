@@ -1,0 +1,86 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 2: TypeScript contracts
+Resource: Completed booking-contract example
+Purpose: A complete, copyable version of the TypeScript Playground example.
+
+interface BookingBase {
+  id: string;
+  guest_name: string;
+  start_date: string;
+  total_cents: number;
+}
+
+interface PendingBooking extends BookingBase {
+  status: 'pending';
+}
+
+interface ConfirmedBooking extends BookingBase {
+  status: 'confirmed';
+  confirmation_code: string;
+}
+
+interface CancelledBooking extends BookingBase {
+  status: 'cancelled';
+  cancellation_reason: string;
+}
+
+type BookingApi = PendingBooking | ConfirmedBooking | CancelledBooking;
+
+interface BookingRow {
+  id: string;
+  guestName: string;
+  dateLabel: string;
+  amountLabel: string;
+  statusLabel: 'Pending' | 'Confirmed' | 'Cancelled';
+  detail: string;
+}
+
+const sampleBookings: BookingApi[] = [
+  {
+    id: 'BK-101',
+    guest_name: 'Maya Chen',
+    start_date: '2026-11-18',
+    total_cents: 24900,
+    status: 'pending',
+  },
+  {
+    id: 'BK-102',
+    guest_name: 'Noah Reed',
+    start_date: '2026-12-02',
+    total_cents: 17550,
+    status: 'confirmed',
+    confirmation_code: 'CN-4821',
+  },
+  {
+    id: 'BK-103',
+    guest_name: 'Ari Patel',
+    start_date: '2026-11-24',
+    total_cents: 9800,
+    status: 'cancelled',
+    cancellation_reason: 'Guest request',
+  },
+];
+
+function toBookingRow(booking: BookingApi): BookingRow {
+  const base = {
+    id: booking.id,
+    guestName: booking.guest_name,
+    dateLabel: booking.start_date,
+    amountLabel: `$${(booking.total_cents / 100).toFixed(2)}`,
+  };
+
+  switch (booking.status) {
+    case 'pending':
+      return { ...base, statusLabel: 'Pending', detail: 'Awaiting confirmation' };
+    case 'confirmed':
+      return { ...base, statusLabel: 'Confirmed', detail: `Code ${booking.confirmation_code}` };
+    case 'cancelled':
+      return { ...base, statusLabel: 'Cancelled', detail: booking.cancellation_reason };
+    default:
+      const exhaustive: never = booking;
+      return exhaustive;
+  }
+}
+
+const rows: BookingRow[] = sampleBookings.map(toBookingRow);
+
+Verified course plan date: 2026-11-03

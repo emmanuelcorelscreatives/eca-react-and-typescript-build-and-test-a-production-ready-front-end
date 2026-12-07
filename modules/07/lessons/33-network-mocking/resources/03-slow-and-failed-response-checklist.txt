@@ -1,0 +1,18 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 33: Network mocking
+Resource: slow-and-failed-response-checklist
+Purpose: Helps verify that a network mock exercises visible behavior without relying on the live API.
+
+[ ] The component performs its normal request instead of receiving data directly from the test.
+[ ] The fixture uses stable identifiers, dates, names, and statuses.
+[ ] The request handler matches the intended method and endpoint.
+[ ] The delayed handler uses an explicit delay value.
+[ ] The delayed test observes loading before fixture data appears.
+[ ] The delayed test waits for a user-visible result with an asynchronous query.
+[ ] The failed handler returns an explicit non-success status.
+[ ] The failed test observes an accessible alert.
+[ ] The failed test confirms that successful fixture rows are absent.
+[ ] Unexpected requests are rejected with onUnhandledFrame set to error for the pinned MSW 3 setup.
+[ ] Runtime handlers are reset after each test.
+[ ] Test conclusions are described as mock behavior, not live API evidence.
+
+Verified course plan date: 2026-11-03

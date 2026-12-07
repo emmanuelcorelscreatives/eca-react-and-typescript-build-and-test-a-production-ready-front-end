@@ -1,0 +1,8 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 27: Caching and invalidation
+Resource: Lesson demonstration commands
+Purpose: Runs the TypeScript check and starts the development application for browser verification.
+
+npm run typecheck
+npm run dev
+
+Verified course plan date: 2026-11-03

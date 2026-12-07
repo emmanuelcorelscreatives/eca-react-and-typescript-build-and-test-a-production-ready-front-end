@@ -1,0 +1,11 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 33: Network mocking
+Resource: network-mocking-commands
+Purpose: Lists the exact commands for installing MSW and running the focused network-state tests.
+
+Install MSW:
+npm install --save-dev --save-exact msw@3.0.9
+
+Run the focused test file once:
+npm run test -- --run src/features/bookings/BookingDashboard.network.test.tsx
+
+Verified course plan date: 2026-11-03

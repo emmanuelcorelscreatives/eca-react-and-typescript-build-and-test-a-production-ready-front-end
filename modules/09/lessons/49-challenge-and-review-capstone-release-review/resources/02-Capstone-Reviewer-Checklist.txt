@@ -1,0 +1,86 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 49: Challenge and review: Capstone release review
+Resource: Capstone Reviewer Checklist
+Purpose: Provide a concise sequence that another reviewer can follow without relying on undocumented project knowledge.
+
+CAPSTONE REVIEWER CHECKLIST
+
+SUBMISSION IDENTITY
+[ ] Open the reviewer handover before opening the application or running commands.
+[ ] Confirm that the repository reference is accessible.
+[ ] Record the release tag and repository commit hash.
+[ ] Record the documented deployment version.
+[ ] Open the deployment and record the observed version.
+[ ] Treat a version mismatch as a separate review finding.
+
+ENVIRONMENT AND ACCESS
+[ ] Record the browser, operating system, Node version, and npm version.
+[ ] Confirm the required Node version or range from the handover.
+[ ] Confirm the documented working directory.
+[ ] Obtain reviewer access through the documented secure route.
+[ ] Confirm that no password, private token, or server secret is stored in the repository.
+[ ] Record blocked access instead of silently substituting another account.
+
+CLEAN SETUP
+[ ] Begin with a fresh local copy.
+[ ] Run the exact documented install command.
+[ ] Preserve the command, output, and exit status.
+[ ] Do not replace a failing documented command with an undocumented workaround.
+[ ] Check for unexpected changes to the package manifest or lock file.
+
+LIVE API JOURNEY
+[ ] Read the complete changed-input scenario before editing data.
+[ ] Use only the supplied booking identifier and reversible field.
+[ ] Record the original value before editing.
+[ ] Confirm that the observed starting value matches the scenario.
+[ ] Submit the supplied valid change once.
+[ ] Record the visible pending and completion states.
+[ ] Record the associated request without retaining credentials or authorization headers.
+[ ] Reload the page.
+[ ] Reopen the direct booking detail route.
+[ ] Record the value returned by the fresh read.
+[ ] Keep this live observation separate from fixture-based test evidence.
+
+CLEANUP
+[ ] Restore the recorded original value.
+[ ] Save once.
+[ ] Reload the page.
+[ ] Confirm the original value through a fresh read.
+[ ] If cleanup fails, follow the documented recovery guide.
+[ ] Record the cleanup result separately from the mutation result.
+
+AUTOMATED CHECKS
+[ ] Run the documented type-check command.
+[ ] Run the documented component-test command.
+[ ] Run the documented browser-test command.
+[ ] Record every exact command and exit status.
+[ ] Inspect the relevant component test rather than only the total test count.
+[ ] Confirm which environment the browser journey targets.
+[ ] Inspect the relevant Playwright report entry if a report is generated.
+[ ] Preserve actual reports and attachments under stable filenames.
+
+RECOVERY
+[ ] Record the starting deployed version.
+[ ] Identify the exact known-good recovery target from the handover.
+[ ] Follow the documented procedure without choosing an item merely because it is labeled latest.
+[ ] Record the actual recovered version.
+[ ] Run the documented post-recovery smoke path.
+[ ] Record version restoration and application usability as separate observations.
+
+COMPARISON AND CORRECTION
+[ ] Compare each documented expectation with the actual observation.
+[ ] Mark each row matched, mismatched, or blocked.
+[ ] Name the expected and observed values for every mismatch.
+[ ] Name the missing permission or instruction for every blocked step.
+[ ] Correct an unclear instruction with an exact directory, command, target, or access route.
+[ ] Repeat the corrected section from the earliest affected clean point.
+[ ] Retain both Attempt 1 and Attempt 2.
+
+FINAL RECORD
+[ ] State whether the live journey is reproducible.
+[ ] State whether the relevant automated checks are reproducible.
+[ ] State whether the recovery procedure is reproducible.
+[ ] Identify unresolved blockers and their effect on release evidence.
+[ ] Remove passwords, tokens, authorization headers, and unnecessary personal data.
+[ ] Store the completed review record with the submission.
+
+Verified course plan date: 2026-11-03

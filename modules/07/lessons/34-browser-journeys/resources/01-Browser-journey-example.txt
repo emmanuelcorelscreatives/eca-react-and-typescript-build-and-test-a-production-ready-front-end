@@ -1,0 +1,103 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 34: Browser journeys
+Resource: Browser journey example
+Purpose: Copyable Playwright configuration, test, and run command. Match the example routes, accessible names, request method, and API path to the dashboard under test.
+
+playwright.config.ts
+
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  use: {
+    baseURL: 'http://127.0.0.1:5173',
+    browserName: 'chromium',
+  },
+  webServer: {
+    command: 'npm run dev -- --host 127.0.0.1',
+    url: 'http://127.0.0.1:5173',
+    reuseExistingServer: !process.env.CI,
+  },
+});
+
+tests/e2e/booking-journey.spec.ts
+
+import { expect, test } from '@playwright/test';
+
+const email = process.env.E2E_EMAIL;
+const password = process.env.E2E_PASSWORD;
+const bookingId = process.env.E2E_BOOKING_ID;
+
+test('sign in, edit a booking, and recover from a failed save', async ({ page }) => {
+  if (!email || !password || !bookingId) {
+    throw new Error('Set E2E_EMAIL, E2E_PASSWORD, and E2E_BOOKING_ID');
+  }
+
+  const note = `Browser journey ${Date.now()}`;
+  const bookingPath = `/api/bookings/${bookingId}`;
+
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  await expect(page).toHaveURL(/\/bookings(?:\?.*)?$/);
+  await expect(page.getByRole('heading', { name: 'Bookings' })).toBeVisible();
+
+  await page.getByRole('link', { name: bookingId }).click();
+  await expect(page).toHaveURL(/\/bookings\/[^/]+$/);
+  await expect(page.getByRole('button', { name: 'Edit booking' })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit booking' }).click();
+
+  const notes = page.getByRole('textbox', { name: 'Notes' });
+  await expect(notes).toBeVisible();
+  await notes.fill(note);
+
+  let failOnce = true;
+  await page.route('**/api/bookings/*', async (route) => {
+    const isThisSave =
+      route.request().method() === 'PATCH' &&
+      new URL(route.request().url()).pathname === bookingPath;
+
+    if (isThisSave && failOnce) {
+      failOnce = false;
+      await route.fulfill({
+        status: 503,
+        json: { message: 'Temporarily unavailable' },
+      });
+      return;
+    }
+
+    await route.continue();
+  });
+
+  const failedResponse = page.waitForResponse((response) =>
+    response.request().method() === 'PATCH' &&
+    new URL(response.url()).pathname === bookingPath &&
+    response.status() === 503
+  );
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await failedResponse;
+
+  await expect(page.getByRole('alert')).toContainText('Could not save booking');
+  await expect(notes).toHaveValue(note);
+
+  const savedResponse = page.waitForResponse((response) =>
+    response.request().method() === 'PATCH' &&
+    new URL(response.url()).pathname === bookingPath &&
+    response.status() >= 200 &&
+    response.status() < 300
+  );
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await savedResponse;
+
+  await expect(page).toHaveURL(/\/bookings\/[^/]+$/);
+  await expect(page.getByText(note, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(note, { exact: true })).toBeVisible();
+});
+
+Run with the test API available and E2E_EMAIL, E2E_PASSWORD, and E2E_BOOKING_ID set for a dedicated test account and editable booking:
+
+npx playwright test tests/e2e/booking-journey.spec.ts --headed --workers=1
+
+Verified course plan date: 2026-11-03

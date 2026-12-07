@@ -1,0 +1,189 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 6: Guided build: Typed React foundations
+Resource: Typed dashboard files
+Purpose: Complete demonstration files to use in the existing React and TypeScript project; adapt field names if the supplied booking contract differs.
+
+src/types/booking.ts
+
+export interface Booking {
+  id: string
+  guestName: string
+  propertyName: string
+  checkIn: string
+  checkOut: string
+  status: 'pending' | 'confirmed' | 'cancelled'
+}
+
+src/data/sampleBookings.ts
+
+import type { Booking } from '../types/booking'
+
+export const sampleBookings: Booking[] = [
+  {
+    id: 'BK-101',
+    guestName: 'Avery Chen',
+    propertyName: 'Harbor House',
+    checkIn: '2027-01-12',
+    checkOut: '2027-01-15',
+    status: 'confirmed',
+  },
+  {
+    id: 'BK-102',
+    guestName: 'Jordan Rivera',
+    propertyName: 'Maple Loft',
+    checkIn: '2027-01-18',
+    checkOut: '2027-01-21',
+    status: 'pending',
+  },
+  {
+    id: 'BK-103',
+    guestName: 'Sam Taylor',
+    propertyName: 'Harbor House',
+    checkIn: '2027-02-03',
+    checkOut: '2027-02-06',
+    status: 'cancelled',
+  },
+]
+
+src/components/DashboardHeader.tsx
+
+export function DashboardHeader() {
+  return (
+    <header className="dashboard-header">
+      <h1>Booking dashboard</h1>
+      <p>Overview of sample bookings</p>
+    </header>
+  )
+}
+
+src/components/BookingSummary.tsx
+
+interface BookingSummaryProps {
+  count: number
+}
+
+export function BookingSummary({ count }: BookingSummaryProps) {
+  return (
+    <section className="summary" aria-label="Booking summary">
+      <p>Total bookings</p>
+      <strong>{count}</strong>
+    </section>
+  )
+}
+
+src/components/BookingTable.tsx
+
+import type { Booking } from '../types/booking'
+
+interface BookingTableProps {
+  bookings: readonly Booking[]
+}
+
+const statusLabels: Record<Booking['status'], string> = {
+  pending: 'Pending',
+  confirmed: 'Confirmed',
+  cancelled: 'Cancelled',
+}
+
+export function BookingTable({ bookings }: BookingTableProps) {
+  return (
+    <section className="bookings-section" aria-label="Bookings">
+      <div className="table-scroll">
+        <table>
+          <caption>Sample bookings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Guest</th>
+              <th scope="col">Property</th>
+              <th scope="col">Check-in</th>
+              <th scope="col">Check-out</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bookings.map((booking) => (
+              <tr key={booking.id}>
+                <td>{booking.guestName}</td>
+                <td>{booking.propertyName}</td>
+                <td>{booking.checkIn}</td>
+                <td>{booking.checkOut}</td>
+                <td>
+                  <span className={`status status--${booking.status}`}>
+                    {statusLabels[booking.status]}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+src/App.tsx
+
+import { DashboardHeader } from './components/DashboardHeader'
+import { BookingSummary } from './components/BookingSummary'
+import { BookingTable } from './components/BookingTable'
+import { sampleBookings } from './data/sampleBookings'
+import './App.css'
+
+function App() {
+  return (
+    <div className="dashboard">
+      <DashboardHeader />
+      <main className="dashboard-main">
+        <BookingSummary count={sampleBookings.length} />
+        <BookingTable bookings={sampleBookings} />
+      </main>
+    </div>
+  )
+}
+
+export default App
+
+src/App.css
+
+:root {
+  font-family: system-ui, sans-serif;
+  color: #17212b;
+  background: #f4f6f8;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.dashboard {
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.dashboard-header { margin-bottom: 1.5rem; }
+.dashboard-header h1 { margin: 0 0 0.4rem; }
+.dashboard-header p { margin: 0; color: #465463; }
+.dashboard-main { display: grid; gap: 1.5rem; }
+
+.summary,
+.bookings-section {
+  background: white;
+  border: 1px solid #d8e0e7;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.summary p { margin: 0 0 0.4rem; }
+.summary strong { font-size: 2rem; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; min-width: 42rem; border-collapse: collapse; text-align: left; }
+caption { text-align: left; font-weight: 700; padding-bottom: 1rem; }
+th, td { padding: 0.85rem; border-bottom: 1px solid #e2e8ed; }
+th { color: #394b5b; }
+.status { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-weight: 600; }
+.status--confirmed { color: #155b38; background: #ddf3e5; }
+.status--pending { color: #694600; background: #fff1c9; }
+.status--cancelled { color: #79303b; background: #fce3e7; }
+
+Verified course plan date: 2026-11-03

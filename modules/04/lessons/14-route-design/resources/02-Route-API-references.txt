@@ -1,0 +1,15 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 14: Route design
+Resource: Route API references
+Purpose: Supporting documentation for the example’s router setup and route-matching choices.
+
+React Router documents installing react-router and wrapping an existing React app with BrowserRouter. ([reactrouter.com](https://reactrouter.com/start/declarative/installation?utm_source=openai))
+
+Its declarative routing guide documents nested routes, Outlet, index routes, dynamic segments, and links. ([reactrouter.com](https://reactrouter.com/start/declarative/routing?utm_source=openai))
+
+The routing documentation also describes a star route as a catchall for unmatched addresses. ([reactrouter.com](https://reactrouter.com/start/framework/routing?utm_source=openai))
+
+The useParams API documents reading values captured by dynamic path segments. ([api.reactrouter.com](https://api.reactrouter.com/v7/functions/react-router.useParams.html?utm_source=openai))
+
+Vite documents port 5173 as its development-server default and notes that the server can choose another available port. ([vite.dev](https://vite.dev/config/server-options?utm_source=openai))
+
+Verified course plan date: 2026-11-03

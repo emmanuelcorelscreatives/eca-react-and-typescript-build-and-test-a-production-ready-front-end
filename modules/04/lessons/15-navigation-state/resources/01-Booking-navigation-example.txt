@@ -1,0 +1,130 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 15: Navigation state
+Resource: Booking navigation example
+Purpose: A small, complete set of example list and detail components for the existing /bookings and /bookings/:bookingId routes.
+
+Use these files with the list and detail routes already established in the app. The files below supply the example records shown in the lesson.
+
+src/data/bookings.ts
+
+export const bookings = [
+  { id: 'B-101', guestName: 'Ari', status: 'confirmed' },
+  { id: 'B-102', guestName: 'Bea', status: 'pending' },
+  { id: 'B-103', guestName: 'Cam', status: 'confirmed' },
+  { id: 'B-104', guestName: 'Dee', status: 'confirmed' },
+  { id: 'B-105', guestName: 'Eli', status: 'pending' },
+  { id: 'B-106', guestName: 'Fin', status: 'confirmed' },
+] as const;
+
+src/pages/BookingsPage.tsx
+
+import { Link, useLocation, useSearchParams } from 'react-router';
+import { bookings } from '../data/bookings';
+
+export function BookingsPage() {
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const status = searchParams.get('status') === 'confirmed' ? 'confirmed' : 'all';
+  const requestedPage = Number(searchParams.get('page') ?? '1');
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0
+    ? requestedPage
+    : 1;
+
+  const matchingBookings = bookings.filter(
+    (booking) => status === 'all' || booking.status === status,
+  );
+  const pageSize = 2;
+  const totalPages = Math.max(1, Math.ceil(matchingBookings.length / pageSize));
+  const shownPage = Math.min(page, totalPages);
+  const visibleBookings = matchingBookings.slice(
+    (shownPage - 1) * pageSize,
+    shownPage * pageSize,
+  );
+
+  function changeStatus(value: string) {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'confirmed') {
+      next.set('status', 'confirmed');
+    } else {
+      next.delete('status');
+    }
+    next.delete('page');
+    setSearchParams(next);
+  }
+
+  function changePage(value: number) {
+    const next = new URLSearchParams(searchParams);
+    next.set('page', String(value));
+    setSearchParams(next);
+  }
+
+  return (
+    <main>
+      <h1>Bookings</h1>
+      <label htmlFor="booking-status">Status</label>{' '}
+      <select
+        id="booking-status"
+        value={status}
+        onChange={(event) => changeStatus(event.target.value)}
+      >
+        <option value="all">All</option>
+        <option value="confirmed">Confirmed</option>
+      </select>
+      <ul>
+        {visibleBookings.map((booking) => (
+          <li key={booking.id}>
+            <Link to={`/bookings/${booking.id}${location.search}`}>
+              {booking.id} — {booking.guestName}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        disabled={shownPage === 1}
+        onClick={() => changePage(shownPage - 1)}
+      >
+        Previous
+      </button>{' '}
+      <span>Page {shownPage} of {totalPages}</span>{' '}
+      <button
+        type="button"
+        disabled={shownPage === totalPages}
+        onClick={() => changePage(shownPage + 1)}
+      >
+        Next
+      </button>
+    </main>
+  );
+}
+
+src/pages/BookingDetailPage.tsx
+
+import { Link, useLocation, useParams } from 'react-router';
+import { bookings } from '../data/bookings';
+
+export function BookingDetailPage() {
+  const location = useLocation();
+  const { bookingId } = useParams();
+  const booking = bookings.find((item) => item.id === bookingId);
+
+  return (
+    <main>
+      {booking ? (
+        <>
+          <h1>Booking {booking.id}</h1>
+          <p>Guest: {booking.guestName}</p>
+          <p>Status: {booking.status}</p>
+        </>
+      ) : (
+        <h1>Booking not found</h1>
+      )}
+      <Link to={`/bookings${location.search}`}>
+        Return to bookings
+      </Link>
+    </main>
+  );
+}
+
+Navigation check: visit /bookings; select Confirmed; select Next; open B-104; use Return to bookings. Repeat the detail visit using browser Back and Forward. Finally, open /bookings/B-104 directly and use Return to bookings.
+
+Verified course plan date: 2026-11-03

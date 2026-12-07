@@ -1,0 +1,29 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 29: Identity integration
+Resource: Identity boundary demonstration commands
+Purpose: Collects the exact development and direct-request commands used to verify that a hidden control does not enforce server permission.
+
+Start the documented development server:
+
+npm run dev
+
+Run the documented type check after applying the patch:
+
+npm run typecheck
+
+While signed in through the supplied Viewer test account, open Chrome DevTools Console and send this request:
+
+await fetch("/api/bookings/BK-2047", {
+  method: "PATCH",
+  credentials: "include",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ status: "confirmed" })
+}).then(async (response) => ({
+  status: response.status,
+  body: await response.json()
+}))
+
+Verify that the response status is 403. The important verification is that the server rejects the request even though the request did not originate from an Edit booking button.
+
+Verified course plan date: 2026-11-03

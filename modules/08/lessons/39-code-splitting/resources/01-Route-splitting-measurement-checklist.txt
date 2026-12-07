@@ -1,0 +1,13 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 39: Code splitting
+Resource: Route-splitting measurement checklist
+Purpose: Record a fair before-and-after decision using actual browser observations.
+
+Use production builds for both observations. Keep the starting route, browser, viewport, cache setting, and network setting the same.
+
+Baseline bookings-list visit: transferred JavaScript: ______; previously chosen usability measure: ______.
+Split-build bookings-list visit: transferred JavaScript: ______; same usability measure: ______.
+First editor visit after loading the list: additional route-code request observed: yes / no; observed wait or timing: ______; editor usable: yes / no.
+Direct edit-URL visit in a fresh tab: editor loads: yes / no; existing booking-data states work: yes / no.
+Decision: keep / revise / remove the split. Evidence for that choice, including the cost moved to the first editor visit: ______.
+
+Verified course plan date: 2026-11-03

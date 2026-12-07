@@ -1,0 +1,41 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 47: Release decision
+Resource: Release decision worksheet
+Purpose: Fillable record for making and revisiting a decision about one evaluated build.
+
+# Release decision
+
+Build identifier and artifact location: [exact evaluated build]
+Decision date: [date]
+Decision maker: [name]
+Status: [RELEASE or HOLD]
+
+## Evidence
+For each relevant acceptance condition, record: condition; observed status; specific supporting artifact and location; build tested; unresolved question. Include separate entries for server-enforced access, stored-data integrity, and any other course-specific condition.
+
+Acceptance matrix location: [location]
+Operational notes location: [location]
+Completed assessment rubric and scoring breakdown: [location]
+
+## Assessment
+Rubric total: [score]/100
+Suggested pass standard: 70/100
+Required acceptance conditions: [list each condition and its evidenced status]
+Decision rule: A score meeting the suggested standard does not close a failed or unverified required condition.
+
+## Choices and reason
+Release now: [consequences supported by evidence]
+Hold: [checks or corrections needed]
+Chosen status and reason: [one clear conclusion tied to the entries above]
+
+## Assumptions, residual risks, and limits
+Assumption; why it matters; how or when it will be confirmed: [entries]
+Remaining risk; effect; owner; reason it is acceptable or blocking: [entries]
+Coverage limit; what the evidence does and does not establish: [entries]
+
+## Reconsideration
+Open item; owner or person assigning one; next action; evidence required to close it: [entries]
+Next improvement, distinct from release blockers: [entry]
+Trigger for reviewing this decision again: [new evidence tied to this build or a newly evaluated build]
+Decision history: [date, previous status, new status, evidence that changed]
+
+Verified course plan date: 2026-11-03

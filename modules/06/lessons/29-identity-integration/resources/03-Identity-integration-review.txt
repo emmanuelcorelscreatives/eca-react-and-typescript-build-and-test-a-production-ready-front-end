@@ -1,0 +1,18 @@
+React and TypeScript: Build and Test a Production-Ready Front End — Lesson 29: Identity integration
+Resource: Identity integration review
+Purpose: Provides a concise implementation review for identity-aware UI and server-denial handling.
+
+[ ] The application preserves separate loading, anonymous, and authenticated identity states.
+[ ] The dashboard reads account capabilities returned by the supplied identity flow.
+[ ] Components do not infer permission from a display name, email address, or client-selected label.
+[ ] The Viewer account reports "booking:read" and does not see "Edit booking".
+[ ] The Editor account reports "booking:read" and "booking:edit" and can enter the editing path.
+[ ] The complete editor subtree is removed when the account signs out or loses "booking:edit".
+[ ] Every edit request is still sent to an endpoint that independently evaluates authorization.
+[ ] A "401" response produces "Your session has ended. Sign in and try again."
+[ ] A "403" response produces "You’re signed in, but you don’t have permission to edit this booking."
+[ ] A denied operation is not presented as a successful save.
+[ ] A direct request made without the rendered edit control is still denied by the server.
+[ ] Project documentation describes the capability guard as UI behavior, not server-side enforcement.
+
+Verified course plan date: 2026-11-03
