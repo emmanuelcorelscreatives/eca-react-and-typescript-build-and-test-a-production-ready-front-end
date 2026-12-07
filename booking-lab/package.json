@@ -13,7 +13,13 @@
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
     "test:all": "npm run test:unit && npm run test:e2e",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "build:baseline": "tsc -b && vite build --mode baseline --outDir dist/baseline",
+    "build:split": "tsc -b && vite build --mode split --outDir dist/split",
+    "test:delivery": "npm run build:baseline && npm run build:split && node tools/check_route_split.mjs",
+    "build:editor:eager": "tsc -b && vite build --mode editor-eager --outDir dist/editor-eager",
+    "build:editor:split": "tsc -b && vite build --mode editor-split --outDir dist/editor-split",
+    "test:editor": "npm run build:editor:eager && npm run build:editor:split && EDITOR_MODE=editor-eager playwright test --config playwright.editor.config.ts && EDITOR_MODE=editor-split playwright test --config playwright.editor.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.6",

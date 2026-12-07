@@ -24,7 +24,10 @@ npm run dev
 
 Open the exact local URL Vite prints. Stop it with Ctrl+C when finished. The
 browser tests start their own loopback-only server on port 4317 and stop it
-when finished. Keep that port free; no existing server is reused. Installing
+when finished. Keep that port free; no existing server is reused. If it is in use,
+choose another free port (do not stop another process):
+`BOOKING_LAB_PORT=54319 npm run test:e2e`. The value must be 1024–65535;
+a collision fails rather than attaching to an unrelated server. Installing
 Chromium downloads a test browser and may need operating-system libraries; do
 not install or change shared host services just to follow this lab. The build
 writes local `dist/` assets, not a deployment. Neither install nor test success
@@ -45,9 +48,14 @@ The added [server-state companion](SERVER-STATE.md) implements a separate lesson
 
 The [automated-quality guide](QUALITY.md) supplies runnable original reference component/network tests, isolation and the green–red–green challenge.
 
-The [delivery and rollback guide](DELIVERY.md) supplies a local static-artifact rehearsal and identifies unperformed profiling and hosted-deployment steps.
+The [delivery and rollback guide](DELIVERY.md) supplies a local static-artifact rehearsal and links a reproducible local route-splitting comparison; full profiling and hosted deployment remain separate.
 
 The [local handover pack](handover/START-HERE.md) maps all eight stages to evidence and records a worked HOLD for public production.
+
+The [signed-in editor-route lab](EDITOR-ROUTES.md) adds the actual lesson38
+status-filter/detail/Back and lesson39 editable-route mechanism on the existing
+synthetic API, with separate eager/lazy builds. It does not replace the earlier
+read-only comparison or assert completed profiling.
 
 ## Exercise and solution path
 

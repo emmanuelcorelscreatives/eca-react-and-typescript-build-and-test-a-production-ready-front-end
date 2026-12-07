@@ -7,11 +7,9 @@ const initial = [
 ]
 
 // Disposable loopback fixture: choosing a persona is NOT real authentication.
-export function bookingFixture() {
+export function bookingFixture({ editorPreview = false } = {}) {
   const sessions = new Map()
-  return {
-    name: 'local-booking-fixture',
-    configureServer(server) {
+  function attach(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://localhost')
         if (!url.pathname.startsWith('/api/')) return next()
@@ -76,6 +74,23 @@ export function bookingFixture() {
           return reply(400, { message: 'Invalid fixture request.' })
         }
       })
+  }
+  function attachEditorRoutes(server) {
+      server.middlewares.use((req, _res, next) => {
+        const path = new URL(req.url, 'http://localhost').pathname
+        if (/^\/editor-lab(?:\/bookings(?:\/[A-Z0-9-]+(?:\/edit)?)?)?\/?$/.test(path)) req.url = '/editor-lab.html'
+        next()
+      })
+  }
+  return {
+    name: 'local-booking-fixture',
+    configureServer(server) { attach(server); attachEditorRoutes(server) },
+    configurePreviewServer(server) {
+      // Deliberately unavailable in normal static previews and on non-loopback hosts.
+      if (!editorPreview) return
+      if (server.config.preview.host !== '127.0.0.1') throw Error('Editor practice preview requires explicit IPv4 loopback')
+      attach(server)
+      attachEditorRoutes(server)
     },
   }
 }

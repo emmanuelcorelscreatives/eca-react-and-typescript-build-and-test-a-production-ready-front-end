@@ -27,9 +27,15 @@ status filter. Record guest search→detail→Back as your adapted journey inste
 of claiming the status-filter journey was observed. Use the original worksheet
 for actual LCP, transfer and trace measurements; no measurements are supplied
 here. These pages are small checkpoints, not evidence that a real dashboard is
-fast. Lesson39's route-splitting comparison still requires a baseline and changed
-build with actual equivalent measurements; a smaller bundled file alone does
-not prove improved usability.
+fast. The [route-splitting experiment](PERFORMANCE.md) supplies eager and lazy builds
+of the same synthetic detail route and a bounded Chromium comparison. Its
+local transfer/LCP/click-to-focus observations are not a full DevTools trace,
+React commit profile, hosted result or proof that splitting improves usability.
+
+The separate [editor-route lab](EDITOR-ROUTES.md) provides the narrated
+status-filter and editable-route functional practice. Its expressly opted-in,
+loopback-only preview middleware is a simulation exception, not a backend in
+the ordinary static build and not a deployment instruction.
 
 ## Rehearse selection of preserved outputs
 
