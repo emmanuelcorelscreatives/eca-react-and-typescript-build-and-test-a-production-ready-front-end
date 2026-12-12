@@ -60,3 +60,11 @@ it cannot run unchanged against a persona/status-only fixture. Do not invent
 credentials or present a substituted scenario as that hosted journey. Full
 accessibility, performance, delivery/rollback and capstone acceptance remain
 separate checks.
+
+## Connected local L34 adaptation
+
+The [browser journey exercise and worked test](BROWSER-JOURNEY.md) now follows
+local persona→list→detail→editor→one intercepted503→freshread→real-save→detail
+reload and verifies saved notes. It remains explicitly adapted, not the original
+real-account/password example or a hosted API claim. Existing identity and
+uncertain-write guards are preserved.

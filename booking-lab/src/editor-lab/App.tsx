@@ -42,7 +42,8 @@ function Detail({ account, scope }: Persona) {
     {detail.isPending ? <p role="status">Loading booking data…</p> : detail.isError ?
       isStatus(detail.error, 404) ? <p role="alert">Booking not found.</p> :
         <p role="alert">Could not load booking data. <button onClick={() => void detail.refetch()}>Retry booking data</button></p> : <>
-        <p>{detail.data.guestName}</p><p>Saved status: {detail.data.status}</p><p>Saved version: {detail.data.version}</p>
+        <p>{detail.data.guestName}</p>
+        <p>Guest notes: <span data-testid="detail-guest-notes" style={{ whiteSpace: 'pre-wrap' }}>{detail.data.notes || '(none)'}</span></p><p>Saved status: {detail.data.status}</p><p>Saved version: {detail.data.version}</p>
         {account === 'editor' && <Link to={{ pathname: `/bookings/${id}/edit`, search }}>Edit booking</Link>}
       </>}
     <p><Link to={{ pathname: '/bookings', search }}>Back to bookings</Link></p>
