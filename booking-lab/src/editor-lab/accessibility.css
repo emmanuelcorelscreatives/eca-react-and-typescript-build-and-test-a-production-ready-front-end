@@ -1,0 +1,6 @@
+/* Scoped to this separate lab entry; no sticky layers hide focused controls. */
+:focus-visible { outline: 3px solid #1547a0; outline-offset: 3px; }
+.skip-link { position: absolute; top: 0; left: 0; transform: translateY(-150%); background: white; color: #123; padding: .5rem; z-index: 1; }
+.skip-link:focus { transform: translateY(0); }
+#booking-main { scroll-margin-top: 1rem; }
+#booking-main label { display: block; margin-block: .75rem; }

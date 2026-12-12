@@ -1,6 +1,6 @@
 export type Status = 'pending' | 'confirmed' | 'cancelled'
 export type Account = 'viewer' | 'editor'
-export type Booking = { id: string; guestName: string; status: Status; version: number; notes?: string | null }
+export type Booking = { id: string; guestName: string; status: Status; version: number; notes?: string | null; email?: string }
 export type Identity = { account: Account; scope: string } | { account: null; scope: null }
 export type Filter = 'all' | Status
 
@@ -24,11 +24,12 @@ export function statusValue(value: unknown): value is Status {
 }
 
 export function decodeBooking(raw: unknown): Booking {
-  const { id, guestName, status, version, notes } = object(raw)
+  const { id, guestName, status, version, notes, email } = object(raw)
   if (typeof id !== 'string' || !id || typeof guestName !== 'string' || !guestName || !statusValue(status) ||
       typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1) throw Error('Invalid booking record')
   if (notes !== undefined && notes !== null && (typeof notes !== 'string' || notes.length > 500)) throw Error('Invalid guest notes')
-  return { id, guestName, status, version, ...(notes !== undefined ? { notes } : {}) }
+  if (email !== undefined && (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw Error('Invalid guest email')
+  return { id, guestName, status, version, ...(email !== undefined ? { email } : {}), ...(notes !== undefined ? { notes } : {}) }
 }
 
 export async function identity(options?: RequestInit): Promise<Identity> {
@@ -54,8 +55,9 @@ export async function readBooking(id: string, signal: AbortSignal) {
   return record
 }
 
-export async function updateBooking(id: string, status: Status, version: number, notes?: string) {
-  const record = decodeBooking(await request(detailUrl(id), jsonWrite('PATCH', { status, version, ...(notes !== undefined ? { notes } : {}) })))
+export async function updateBooking(id: string, status: Status, version: number, notes?: string, guest?: { guestName: string; email: string }) {
+  const record = decodeBooking(await request(detailUrl(id), jsonWrite('PATCH', { status, version, ...guest, ...(notes !== undefined ? { notes } : {}) })))
+  if (guest && (record.guestName !== guest.guestName || record.email !== guest.email)) throw Error('Guest details confirmation mismatch')
   if (notes !== undefined && record.notes !== notes) throw Error('Guest notes confirmation mismatch')
   if (record.id !== id || record.status !== status || record.version !== version + 1) throw Error('Unexpected update confirmation')
   return record

@@ -64,8 +64,9 @@ with bounded optional notes, keyboard/offline draft retention, and a mandatory
 fresh read before retrying an unconfirmed save. Older status-only callers remain
 compatible; explicit empty clears notes while omission preserves them.
 
-The status field is the existing versioned mutation contract. This does not
-invent guest/date/room updates or merge the independent earlier forms fixture.
+The [connected L45 guest journey](GUEST-JOURNEY.md) adds optional bounded name/email
+updates to the same versioned contract. It does not add date/room writes or merge
+the independent earlier forms fixture.
 API state is per disposable session, not durable across sign-out/restart.
 
 ## Like-for-like lazy editor change

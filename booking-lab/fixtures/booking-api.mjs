@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 
 const statuses = new Set(['pending', 'confirmed', 'cancelled'])
 const initial = [
-  { id: 'BK-2048', guestName: 'Maya Chen', status: 'pending', version: 7, notes: null },
-  { id: 'BK-2049', guestName: 'Noah Reed', status: 'confirmed', version: 3, notes: null },
+  { id: 'BK-2048', guestName: 'Maya Chen', email: 'maya@example.invalid', status: 'pending', version: 7, notes: null },
+  { id: 'BK-2049', guestName: 'Noah Reed', email: 'noah@example.invalid', status: 'confirmed', version: 3, notes: null },
 ]
 
 // Disposable loopback fixture: choosing a persona is NOT real authentication.
@@ -66,12 +66,18 @@ export function bookingFixture({ editorPreview = false } = {}) {
           if (req.method !== 'PATCH') return reply(405, { message: 'Method not supported.' })
           const body = await readBody()
           const { status, version } = body
+          const hasName = Object.hasOwn(body, 'guestName')
+          const hasEmail = Object.hasOwn(body, 'email')
+          if (hasName && (typeof body.guestName !== 'string' || !body.guestName.trim() || body.guestName.length > 100)) return reply(422, { message: 'Provide a guest name of 1–100 characters.' })
+          if (hasEmail && (typeof body.email !== 'string' || body.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email))) return reply(422, { message: 'Provide a valid practice email.' })
           const hasNotes = Object.hasOwn(body, 'notes')
           if (hasNotes && (typeof body.notes !== 'string' || body.notes.length > 500)) return reply(422, { message: 'Guest notes must be text of at most 500 characters.' })
           if (!statuses.has(status) || !Number.isSafeInteger(version)) return reply(422, { message: 'Provide a valid status and captured version.' })
           await new Promise(resolve => setTimeout(resolve, 350))
           if (sessions.get(token) !== session || session.expiresAt <= Date.now()) return reply(401, { message: 'Sign in again.' })
           if (record.version !== version) return reply(409, { message: 'The booking has a newer version.' })
+          if (hasName) record.guestName = body.guestName
+          if (hasEmail) record.email = body.email
           if (hasNotes) record.notes = body.notes // Omission preserves; explicit empty clears.
           record.status = status
           record.version += 1

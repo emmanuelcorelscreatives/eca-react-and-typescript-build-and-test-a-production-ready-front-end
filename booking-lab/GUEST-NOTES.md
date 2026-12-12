@@ -4,8 +4,9 @@ Use the [editor lab setup](EDITOR-ROUTES.md) and its **local synthetic Editor**,
 not real credentials. This supplies only the Guest notes recovery part of the
 saved lesson45 scenes6–14. The lesson20 form model supplies the saved nullable
 notes → editable string distinction. This lab uses BK-2048 Maya/version7, not
-the narration's BK-1042/Amina. No guest-name/email updates, search/skip-link
-journey, durable server or real authentication is implied.
+the narration's BK-1042/Amina. The follow-on [connected guest journey](GUEST-JOURNEY.md)
+adds name/email, search and skip-link practice without merging those fixtures.
+No durable server or real authentication is implied.
 
 ## Run locally
 

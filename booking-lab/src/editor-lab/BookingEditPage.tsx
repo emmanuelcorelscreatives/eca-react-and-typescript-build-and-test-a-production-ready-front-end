@@ -6,9 +6,11 @@ import { bookingKeys, detailKey, Heading, isStatus, sessionKey, statuses } from 
 
 export type EditorProps = { id: string; scope: string; search: string }
 
-function Form({ booking, scope }: { booking: Booking; scope: string }) {
+function Form({ booking, scope, cancel }: { booking: Booking; scope: string; cancel: { pathname: string; search: string } }) {
   const cache = useQueryClient()
   const [draft, setDraft] = useState(booking.status)
+  const [guestName, setGuestName] = useState(booking.guestName)
+  const [email, setEmail] = useState(booking.email ?? '')
   const [notes, setNotes] = useState(booking.notes ?? '')
   const [needsRead, setNeedsRead] = useState(false)
   const [version, setVersion] = useState(booking.version)
@@ -23,7 +25,7 @@ function Form({ booking, scope }: { booking: Booking; scope: string }) {
     setMessage(undefined)
     try {
       const saved = readLatest ? await readBooking(booking.id, new AbortController().signal) :
-        await updateBooking(booking.id, draft, version, notes)
+        await updateBooking(booking.id, draft, version, notes, { guestName, email })
       if (!current()) return
       cache.setQueryData(detailKey(scope, booking.id), saved)
       setVersion(saved.version)
@@ -40,6 +42,10 @@ function Form({ booking, scope }: { booking: Booking; scope: string }) {
     } finally { lock.current = false; setBusy(false) }
   }
   return <form onSubmit={event => { event.preventDefault(); void act(false) }}>
+    <label>Guest name <input required maxLength={100} disabled={busy} value={guestName}
+      onChange={event => setGuestName(event.target.value)} /></label>
+    <label>Email <input type="email" required maxLength={254} disabled={busy} value={email}
+      onChange={event => setEmail(event.target.value)} /></label>
     <label>Draft status <select disabled={busy} value={draft} onChange={event => {
       if (statusValue(event.target.value)) setDraft(event.target.value)
     }}>{statuses.map(status => <option key={status}>{status}</option>)}</select></label>
@@ -47,6 +53,7 @@ function Form({ booking, scope }: { booking: Booking; scope: string }) {
       aria-describedby="guest-notes-limit" onChange={event => setNotes(event.target.value)} /></label>
     <p id="guest-notes-limit">Optional, at most 500 characters. Synthetic practice notes only.</p>
     <p>Draft base version {version}</p>
+    <Link to={cancel}>Cancel</Link>{' '}
     <button disabled={busy || needsRead}>Save booking</button>{' '}
     <button type="button" disabled={busy} onClick={() => void act(true)}>Read latest version</button>
     {needsRead && <p>Read the latest server version before saving again. Your draft is retained.</p>}
@@ -62,9 +69,10 @@ export default function BookingEditPage({ id, scope, search }: EditorProps) {
     {detail.isPending ? <p role="status">Loading booking data…</p> : detail.isError ?
       isStatus(detail.error, 404) ? <p role="alert">Booking not found.</p> :
         <p role="alert">Could not load booking data. <button onClick={() => void detail.refetch()}>Retry booking data</button></p> : <>
-        <p>{detail.data.guestName}</p><p>Saved status: {detail.data.status}</p><p>Saved version: {detail.data.version}</p>
+        <p>Saved guest name: {detail.data.guestName}</p>
+        <p>Saved email: {detail.data.email ?? '(none)'}</p><p>Saved status: {detail.data.status}</p><p>Saved version: {detail.data.version}</p>
         <p>Saved Guest notes: <span data-testid="saved-guest-notes" style={{ whiteSpace: 'pre-wrap' }}>{detail.data.notes || '(none)'}</span></p>
-        <Form booking={detail.data} scope={scope} />
+        <Form booking={detail.data} scope={scope} cancel={{ pathname: `/bookings/${id}`, search }} />
       </>}
     <p><Link to={{ pathname: `/bookings/${id}`, search }}>View booking</Link></p>
     <p><Link to={{ pathname: '/bookings', search }}>Back to bookings</Link></p>

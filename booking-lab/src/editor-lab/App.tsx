@@ -1,23 +1,33 @@
 import { Component, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router'
+import './accessibility.css'
 import EditorRoute from '#booking-editor'
 import { identity, jsonWrite, listBookings, readBooking, type Account } from '../server-state/api'
 import { bookingKeys, detailKey, Heading, isStatus, readFilter, sessionKey, statuses, type Persona } from './shared'
 
 function BookingList({ scope }: Persona) {
   const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
   const filter = readFilter(params.get('status'))
   const list = useQuery({ queryKey: [...bookingKeys(scope), 'list', filter], queryFn: ({ signal }) => listBookings(filter, signal) })
+  const shown = list.data?.filter(b => b.guestName.toLowerCase().includes(query.trim().toLowerCase()) || b.id.toLowerCase().includes(query.trim().toLowerCase()))
   return <>
     <Heading>Bookings</Heading>
+    <label>Search bookings <input type="search" defaultValue={query} onChange={event => {
+      const next = new URLSearchParams(params)
+      if (event.target.value) next.set('q', event.target.value); else next.delete('q')
+      setParams(next, { replace: true })
+    }} /></label>
     <label>Status filter <select value={filter} onChange={event => {
       const value = readFilter(event.target.value)
-      setParams(value === 'all' ? {} : { status: value }, { replace: true })
+      const next = new URLSearchParams(params)
+      if (value === 'all') next.delete('status'); else next.set('status', value)
+      setParams(next, { replace: true })
     }}><option value="all">All</option>{statuses.map(status => <option key={status}>{status}</option>)}</select></label>
     {list.isPending ? <p role="status">Loading bookings…</p> : list.isError ?
       <p role="alert">Could not load bookings. <button onClick={() => void list.refetch()}>Retry list</button></p> :
-      list.data.length === 0 ? <p>No bookings match this filter.</p> : <ul>{list.data.map(b => <li key={b.id}>
+      shown?.length === 0 ? <p>No bookings match this filter.</p> : <ul>{shown?.map(b => <li key={b.id}>
         <Link to={{ pathname: `/bookings/${b.id}`, search: params.toString() }}>{b.id} — {b.guestName}</Link> ({b.status})
       </li>)}</ul>}
   </>
@@ -86,11 +96,15 @@ export default function App() {
     <button onClick={() => change.mutate('editor')}>Continue as Editor</button>
   </main>
   return <>
+    <a className="skip-link" href="#booking-main" onClick={event => {
+      event.preventDefault()
+      document.getElementById('booking-main')?.focus()
+    }}>Skip to main content</a>
     <header><nav aria-label="Booking navigation"><Link to="/bookings">Booking list</Link></nav>
       <p>Signed in as {persona.account} (local persona).</p><button onClick={() => change.mutate(null)}>Sign out</button>
       {change.isError && <p role="alert">Could not change test session.</p>}
     </header>
-    <main key={persona.scope}><Routes>
+    <main id="booking-main" tabIndex={-1} key={persona.scope}><Routes>
       <Route index element={<Navigate replace to="/bookings" />} />
       <Route path="bookings" element={<BookingList {...persona} />} />
       <Route path="bookings/:bookingId" element={<Detail {...persona} />} />

@@ -56,6 +56,10 @@ test('keyboard draft survives browser-emulated offline save, fresh read, reconne
   await expect(page.getByRole('heading', { name: 'Edit booking BK-2048', exact: true })).toBeFocused()
   await expect(page.getByLabel('Draft status')).toBeEnabled()
   await page.keyboard.press('Tab')
+  await expect(page.getByLabel('Guest name')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('Email')).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(page.getByLabel('Draft status')).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByLabel('Guest notes')).toBeFocused()
@@ -64,6 +68,8 @@ test('keyboard draft survives browser-emulated offline save, fresh read, reconne
   await context.setOffline(true) // Browser emulation; not a native DevTools action.
   try {
     const failed = page.waitForEvent('requestfailed', { predicate: r => r.method() === 'PATCH' })
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Cancel', exact: true })).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Save booking', exact: true })).toBeFocused()
     await page.keyboard.press('Enter')
@@ -74,11 +80,11 @@ test('keyboard draft survives browser-emulated offline save, fresh read, reconne
     await expect(page.getByRole('button', { name: 'Save booking', exact: true })).toBeDisabled()
     // Re-establish a deterministic keyboard position after native disabled-button blur.
     await page.keyboard.press('Shift+Tab')
-    await expect(page.getByLabel('Guest notes')).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Cancel', exact: true })).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Read latest version' })).toBeFocused()
     await page.keyboard.press('Shift+Tab')
-    await expect(page.getByLabel('Guest notes')).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Cancel', exact: true })).toBeFocused()
   } finally { await context.setOffline(false) }
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Read latest version' })).toBeFocused()
@@ -138,7 +144,7 @@ test('notes confirmation is decoded; invalid or mismatched server notes do not c
   await expect(page.getByText('Draft base version 7')).toBeVisible()
   await page.getByLabel('Guest notes').fill('expected notes')
   await page.route('**/api/bookings/BK-2048', route => route.request().method() === 'PATCH' ? route.fulfill({ json: {
-    id: 'BK-2048', guestName: 'Maya Chen', status: 'pending', version: 8, notes: 'different notes',
+    id: 'BK-2048', guestName: 'Maya Chen', email: 'maya@example.invalid', status: 'pending', version: 8, notes: 'different notes',
   } }) : route.continue())
   await page.getByRole('button', { name: 'Save booking', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('Could not confirm')
