@@ -2,7 +2,7 @@ React and TypeScript: Build and Test a Production-Ready Front End — Lesson 5: 
 Resource: Toolchain command and record sheet
 Purpose: Keep the setup commands and environment details together for a repeatable install.
 
-Primary demonstration: Windows PowerShell. Run the same npm commands in a macOS or Linux terminal.
+Primary demonstration: Ubuntu Bash. Use a safe working directory you own and its actual shell prompt; do not copy a hardcoded user path. The same npm commands and cd booking-toolchain also work in Windows PowerShell or a macOS terminal.
 
 1. Install Node.js 24.22.2 from nodejs.org for your operating system. In a fresh terminal, run:
 node -v
@@ -17,6 +17,8 @@ Check access and license terms separately for any private packages you add.
 3. Create and enter the starter:
 npm create vite@9.3.3 booking-toolchain -- --template react-ts
 cd booking-toolchain
+
+If npm asks for consent to download create-vite, review the actual package name and version before accepting. If the generator asks "Install with npm and start now?", choose No. That separate install-and-start choice must be declined so you can inspect the files and add typecheck in step 4 before installing in step 5. Only respond to prompts actually shown; do not add an unverified CLI option.
 
 4. Add the separate check script:
 npm pkg set "scripts.typecheck=tsc -b"
